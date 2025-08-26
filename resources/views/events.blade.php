@@ -6,8 +6,9 @@
     <title>Events - Jambangan Cultural Dance</title>
     
     <!-- Stylesheets -->
+    <link rel="icon" type="image/svg+xml" href="{{ $general_contents && $general_contents->logo_path ? asset('storage/uploads/' . basename($general_contents->logo_path)) : asset('images/LogoColored.png') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
-    @vite('resources/css/client.css', 'resources/css/aos.css')
+    @vite(['resources/css/client.css', 'resources/css/aos.css'])
     
 </head>
 
@@ -98,7 +99,8 @@
                         <!-- Event Image -->
                         <div class="relative h-64 overflow-hidden">
                             @if($event->media)
-                                <img src="{{ 'http://localhost:9000/my-bucket/' . $event->media->file_data }}" 
+                                    <img src="{{ asset('storage/uploads/' . basename($event->media->file_data)) }}"
+                                {{-- <img src="{{ 'http://localhost:9000/my-bucket/' . $event->media->file_data }}"  --}}
                                      alt="{{ $event->title }}"
                                      class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
                             @else
@@ -133,7 +135,7 @@
                                         @foreach($event->posts->take(2) as $post)
                                             <div class="flex items-center gap-2">
                                                 @if($post->media->isNotEmpty())
-                                                    <img src="{{ 'http://localhost:9000/my-bucket/' . $post->media->first()->file_data }}" 
+                                                    <img src="{{ asset('storage/uploads/' . basename($post->media->file_data)) }}"
                                                          alt="{{ $post->title }}"
                                                          class="w-8 h-8 rounded-full object-cover">
                                                 @endif
@@ -225,7 +227,7 @@
     </footer>
 
     <!-- Scripts -->
-    @vite('resources/js/aos.js', 'resources/js/carousel.js', 'resources/js/alpine.js')
+    @vite(['resources/js/aos.js', 'resources/js/carousel.js', 'resources/js/alpine.js'])
 
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js" defer></script>
 </body>

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id('officer_id');
             $table->string('name')->nullable();
             $table->string('position')->nullable();
-            $table->string('email')->nullable()->unique();
+            $table->string('email')->nullable();
             $table->string('phone')->nullable();
             $table->string('address')->nullable();
             $table->integer('parent_id')->nullable();

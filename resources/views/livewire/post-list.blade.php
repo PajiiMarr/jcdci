@@ -232,31 +232,38 @@
                                         <div class="rounded-lg overflow-hidden border border-gray-200 dark:border-zinc-700 relative group">
                                             @if ($media->type === 'image')
                                                 <img 
-                                                    src="{{ $media->file_url }}" 
+                                                    src="{{ asset('storage/uploads/' . basename($media->file_url)) }}" 
                                                     alt="Post image" 
                                                     data-media-id="{{ $media->media_id }}"
                                                     class="w-full h-40 object-cover cursor-pointer hover:opacity-90 transition-opacity"
                                                     @click="$dispatch('open-gallery', { 
                                                         postId: '{{ $post->post_id }}',
                                                         initialIndex: {{ $loop->index }},
-                                                        mediaUrls: @js($post->media->pluck('file_url')),
+                                                        mediaUrls: @js($post->media->map(function($m) { 
+                                                            return asset('storage/uploads/' . basename($m->file_url));
+                                                        })),
                                                         mediaIds: @js($post->media->pluck('media_id')),
                                                         mediaTypes: @js($post->media->pluck('type')),
                                                         thumbnailUrls: @js($post->media->map(function($m) { 
-                                                            return $m->type === 'video' ? ($m->thumbnail_url ?? asset('images/video-thumbnail.jpg')) : $m->file_url; 
+                                                            return $m->type === 'video' 
+                                                                ? ($m->thumbnail_url ?? asset('images/video-thumbnail.jpg')) 
+                                                                : asset('storage/uploads/' . basename($m->file_url)); 
                                                         }))
                                                     })">
                                             @elseif ($media->type === 'video')
-                                                <div 
-                                                    class="w-full h-40 relative cursor-pointer hover:opacity-90 transition-opacity"
+                                                <div class="w-full h-40 relative cursor-pointer hover:opacity-90 transition-opacity"
                                                     @click="$dispatch('open-gallery', { 
                                                         postId: '{{ $post->post_id }}',
                                                         initialIndex: {{ $loop->index }},
-                                                        mediaUrls: @js($post->media->pluck('file_url')),
+                                                        mediaUrls: @js($post->media->map(function($m) { 
+                                                            return asset('storage/uploads/' . basename($m->file_url));
+                                                        })),
                                                         mediaIds: @js($post->media->pluck('media_id')),
                                                         mediaTypes: @js($post->media->pluck('type')),
                                                         thumbnailUrls: @js($post->media->map(function($m) { 
-                                                            return $m->type === 'video' ? ($m->thumbnail_url ?? asset('images/video-thumbnail.jpg')) : $m->file_url; 
+                                                            return $m->type === 'video' 
+                                                                ? ($m->thumbnail_url ?? asset('images/video-thumbnail.jpg')) 
+                                                                : asset('storage/uploads/' . basename($m->file_url)); 
                                                         }))
                                                     })">
                                                     <img 
@@ -280,11 +287,15 @@
                                             @click="$dispatch('open-gallery', { 
                                                 postId: '{{ $post->post_id }}',
                                                 initialIndex: 0,
-                                                mediaUrls: @js($post->media->pluck('file_url')),
+                                                mediaUrls: @js($post->media->map(function($m) { 
+                                                    return asset('storage/uploads/' . basename($m->file_url));
+                                                })),
                                                 mediaIds: @js($post->media->pluck('media_id')),
                                                 mediaTypes: @js($post->media->pluck('type')),
                                                 thumbnailUrls: @js($post->media->map(function($m) { 
-                                                    return $m->type === 'video' ? ($m->thumbnail_url ?? asset('images/video-thumbnail.jpg')) : $m->file_url; 
+                                                    return $m->type === 'video' 
+                                                        ? ($m->thumbnail_url ?? asset('images/video-thumbnail.jpg')) 
+                                                        : asset('storage/uploads/' . basename($m->file_url)); 
                                                 }))
                                             })">
                                             <span class="text-sm text-gray-600 dark:text-gray-300">+{{ $post->media->count() - 3 }} more</span>

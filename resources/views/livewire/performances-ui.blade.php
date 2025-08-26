@@ -200,16 +200,21 @@
                     @foreach ($performances as $performance)
                     <!-- Performance Card -->
                         <div 
-                        wire:key="performance-{{ $performance->performance_id }}"
-                        wire:click="showPerformance({{ $performance->performance_id }})"
-                    class="col-span-2 md:col-span-2 m-2 rounded-xl shadow-sm hover:shadow-md bg-white relative overflow-hidden h-60 group cursor-pointer transition-all duration-300 border border-gray-100"
+                            wire:key="performance-{{ $performance->performance_id }}"
+                            wire:click="showPerformance({{ $performance->performance_id }})"
+                            class="col-span-2 md:col-span-2 m-2 rounded-xl shadow-sm hover:shadow-md bg-white relative overflow-hidden h-60 group cursor-pointer transition-all duration-300 border border-gray-100"
                         >
                         @if ($performance->media)
                             <div class="absolute inset-0 w-full h-full transition-transform duration-500 ease-in-out group-hover:scale-105">
+                                {{-- Debug output --}}
+                                {{-- <p>File exists: {{ file_exists(storage_path('app/public/uploads/' . basename($performance->media->file_url))) ? 'Yes' : 'No' }}</p>
+                                <p>Full path: {{ storage_path('app/public/uploads/' . basename($performance->media->file_url)) }}</p> --}}
+                                
                                 <img 
-                                    src="{{ $performance->media->file_url }}" 
-                                    alt="{{ $performance->title }}" 
-                                    class="w-full h-full object-cover" 
+                                    src="{{ $performance->media->file_url ? asset('storage/uploads/' . basename($performance->media->file_url)) : "" }}"
+                                    alt="{{ $performance->title }}"
+                                    class="w-full h-full object-cover"
+                                    onerror="this.style.display='none'; console.error('Image failed to load')"
                                 />
                             </div>
                         @endif
@@ -234,53 +239,53 @@
                         @endunless
 
                         <!-- Action buttons - Add stop propagation to prevent showing performance when clicking buttons -->
-                        <div class="absolute top-2 right-2 flex gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-                            @if ($performance->spp_status == 'preview')
+                            <div class="absolute top-2 right-2 flex gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                                @if ($performance->spp_status == 'preview')
+                                    <flux:modal.trigger 
+                                        name="publish"
+                                        wire:click="openEditModal({{ $performance->performance_id, asset('storage/uploads/' . basename($performance->media->file_url))}}"
+                                        wire:key="edit-trigger-{{ $performance->performance_id }}"
+                                    >
+                                        <flux:button 
+                                            variant="outline" 
+                                            class="p-2 bg-white/90 rounded-full md:hover:bg-white transition-colors" 
+                                            title="Publish Performance"
+                                        >
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                        </svg>    
+                                        </flux:button>
+                                    </flux:modal.trigger>
+                                @endif
+
                                 <flux:modal.trigger 
-                                    name="publish"
-                                    wire:click="openEditModal({{ $performance->performance_id }})"
+                                    name="edit-performance"
+                                    wire:click="openEditModal({{ $performance->performance_id }}, '{{ $performance->media ? asset('storage/uploads/' . basename($performance->media->file_url)) : '' }}')"
                                     wire:key="edit-trigger-{{ $performance->performance_id }}"
                                 >
                                     <flux:button 
                                         variant="outline" 
                                         class="p-2 bg-white/90 rounded-full md:hover:bg-white transition-colors" 
-                                        title="Publish Performance"
+                                        title="Edit Performance"
                                     >
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                                    </svg>    
+                                        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
                                     </flux:button>
                                 </flux:modal.trigger>
-                            @endif
 
-                            <flux:modal.trigger 
-                                name="edit-performance"
-                                wire:click="openEditModal({{ $performance->performance_id }})"
-                                wire:key="edit-trigger-{{ $performance->performance_id }}"
-                            >
-                                <flux:button 
-                                    variant="outline" 
-                                    class="p-2 bg-white/90 rounded-full md:hover:bg-white transition-colors" 
-                                    title="Edit Performance"
-                                >
-                                    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                    </svg>
-                                </flux:button>
-                            </flux:modal.trigger>
-
-                            <flux:modal.trigger name="delete-performance">
-                                <flux:button 
-                                    variant="outline" 
-                                    class="p-2 bg-white/90 rounded-full md:hover:bg-white transition-colors" 
-                                    title="Delete Performance"
-                                >
-                                    <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                    </svg>
-                                </flux:button>
-                            </flux:modal.trigger>
-                        </div>
+                                <flux:modal.trigger name="delete-performance">
+                                    <flux:button 
+                                        variant="outline" 
+                                        class="p-2 bg-white/90 rounded-full md:hover:bg-white transition-colors" 
+                                        title="Delete Performance"
+                                    >
+                                        <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </flux:button>
+                                </flux:modal.trigger>
+                            </div>
                         </div>
 
                         <!-- Move modals outside the performance card element -->
@@ -298,14 +303,22 @@
                                     <flux:heading size="lg">Edit Performance</flux:heading>
                                     <flux:text class="mt-2">Update performance details and media.</flux:text>
                                 </div>
-                                
-                                @if($editingPerformance && $editingPerformance->media)
+                                <p>{{$publish_peformance_id}}</p>
+                                                        
+                                @if($image_url)
                                     <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700">
                                         <img 
-                                            src="{{ $editingPerformance->media->file_url }}" 
-                                            alt="{{ $editingPerformance->title }}" 
+                                            src="{{ $image_url }}"
+                                            alt="{{ $edit_title }}" 
                                             class="w-full h-48 object-cover"
+                                            onerror="this.style.display='none'"
                                         >
+                                    </div>
+                                @else
+                                    <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 flex items-center justify-center h-48">
+                                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
                                     </div>
                                 @endif
 
@@ -400,6 +413,7 @@
                             :position="$isMobile ? 'bottom' : null"
                         >
                             <div class="space-y-6">
+                                <p>{{ $publish_peformance_id ? $publish_peformance_id :'ahbwbw'; }}</p>
                                 <div>
                                     <flux:heading size="lg">Publish Performannce?</flux:heading>
                                     <flux:text class="mt-2">Do you want to publish {{ $edit_title }}? </flux:text>
@@ -489,7 +503,7 @@
                 @if ($selectedPerformance->media)
                     <div class="mt-6 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700">
                         <img 
-                            src="{{ $selectedPerformance->media->file_url }}" 
+                            src="{{ $performance->media->file_url ? asset('storage/uploads/' . basename($performance->media->file_url)) : "" }}"
                             alt="{{ $selectedPerformance->title }}" 
                             class="w-full max-h-80 object-cover"
                         />

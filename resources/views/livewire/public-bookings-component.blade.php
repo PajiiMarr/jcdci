@@ -1,8 +1,8 @@
 @php
-    $bookedRanges = \App\Models\Bookings::all()->map(function($b) {
+    $bookedRanges = \App\Models\Bookings::where('request_status', 'accepted')->get()->map(function($b) {
         return [
             'start' => $b->event_start_date,
-            'end' => $b->event_end_date
+            'end'   => $b->event_end_date
         ];
     });
 @endphp
@@ -200,6 +200,9 @@
     </div>
 
     @push('scripts')
+        <script>
+            window.bookedRanges = @json($bookedRanges);
+        </script>
         @vite('resources/js/fullcalendar.js')
     @endpush
 </div> 

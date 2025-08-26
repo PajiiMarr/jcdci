@@ -213,8 +213,8 @@
         <flux:modal
             name="booking-warning"
             class="w-full md:w-123"
-            :variant="$isMobile ? 'flyout' : null"
-            :position="$isMobile ? 'bottom' : null"
+            variant="flyout"
+            position="bottom"
         >
             <div>
                 <flux:heading size="lg">Booking Conflict</flux:heading>
@@ -228,6 +228,8 @@
             name="booking-modal"
             data-modal-name="booking-modal"
             class="md:w-123"
+            variant="flyout"
+            position="bottom"
             >    
             <div class="space-y-4">
                 <div>
@@ -270,6 +272,8 @@
             name="booking-details"
             data-modal-name="booking-details"
             class="w-full md:w-123"
+            variant="flyout"
+            position="bottom"
         >    
             <div class="space-y-6">
                 <!-- Header -->
@@ -322,20 +326,6 @@
                             Reject
                         </flux:button>
                     @endif
-                    <flux:button 
-                        variant="primary"
-                        wire:click="modal_close('booking-details')"
-                        onclick="document.getElementById('edit-booking-trigger').click()"
-                    >
-                        Edit Booking
-                    </flux:button>
-                    <flux:button 
-                        variant="danger"
-                        wire:click="modal_close('booking-details')"
-                        onclick="document.getElementById('delete-booking-trigger').click()"
-                    >
-                        Delete Booking
-                    </flux:button>
                 </div>
             </div>
         </flux:modal>
@@ -353,6 +343,8 @@
             id="edit-booking"
             name="edit-booking"
             class="w-full md:w-123"
+            variant="flyout"
+            position="bottom"
         >
             <div class="space-y-6">
                 <!-- Header -->
@@ -432,6 +424,8 @@
             id="delete-booking"
             name="delete-booking"
             class="w-full md:w-123"
+            variant="flyout"
+            position="bottom"
         >
             <div class="space-y-6">
                 <!-- Header -->

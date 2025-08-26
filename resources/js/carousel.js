@@ -1,43 +1,76 @@
 document.addEventListener('DOMContentLoaded', () => {
-    let currentSlide = 0;
+    // Wait a bit longer to ensure all elements are ready
+    setTimeout(initCarousel, 100);
+});
+
+function initCarousel() {
     const slides = window.coverMedias || [];
-    const captions = slides.map(slide => `${slide.title ?? ''} - ${slide.subtitle ?? ''}`);
-    const slideElements = document.querySelectorAll('.bg-cover');
+    const slideElements = document.querySelectorAll('.slide');
     const progressBar = document.getElementById('progress-bar');
+    
+    if (!slideElements.length || !progressBar || !slides.length) {
+        console.error('Carousel elements not found');
+        return;
+    }
+
+    let currentSlide = 0;
     let progressInterval;
     let progress = 0;
-    const SLIDE_DURATION = 12000;
-    const PROGRESS_STEPS = 200;
+    const SLIDE_DURATION = 5000; // Reduced for testing
+    const PROGRESS_STEPS = 100;
     const PROGRESS_INTERVAL = SLIDE_DURATION / PROGRESS_STEPS;
 
-    if (!slideElements.length || !progressBar || !slides.length) return;
+    // Initialize captions
+    const captions = slides.map(slide => 
+        `${slide.title || ''}${slide.subtitle ? ' - ' + slide.subtitle : ''}`
+    );
+    
+    // Set initial state
+    slideElements.forEach((slide, index) => {
+        slide.style.display = index === 0 ? 'block' : 'none';
+        slide.style.opacity = index === 0 ? '1' : '0';
+        slide.style.transition = 'opacity 500ms ease-in-out';
+    });
+    
+    if (captions[0]) {
+        document.getElementById('slide-caption').textContent = captions[0];
+    }
 
-    function updateSlide() {
-        slideElements[currentSlide].style.opacity = '0';
-
+    function showSlide(index) {
+        // Hide all slides first
+        slideElements.forEach(slide => {
+            slide.style.opacity = '0';
+        });
+        
         setTimeout(() => {
-            slideElements.forEach((slide, index) => {
-                slide.style.display = index === currentSlide ? 'block' : 'none';
+            slideElements.forEach((slide, i) => {
+                slide.style.display = i === index ? 'block' : 'none';
             });
-            document.getElementById('slide-caption').textContent = captions[currentSlide];
-            slideElements[currentSlide].style.opacity = '1';
+            
+            slideElements[index].style.opacity = '1';
+            
+            if (captions[index]) {
+                document.getElementById('slide-caption').textContent = captions[index];
+            }
         }, 300);
     }
 
     function resetProgress() {
+        clearInterval(progressInterval);
         progress = 0;
         progressBar.style.transition = 'none';
         progressBar.style.width = '0%';
-        progressBar.offsetHeight; // force reflow
-        progressBar.style.transition = 'width 100ms linear';
-        clearInterval(progressInterval);
+        // Force reflow
+        void progressBar.offsetWidth;
+        progressBar.style.transition = `width ${SLIDE_DURATION}ms linear`;
         startProgress();
     }
 
     function startProgress() {
         progressInterval = setInterval(() => {
-            progress += 0.5;
+            progress += 1;
             progressBar.style.width = `${progress}%`;
+            
             if (progress >= 100) {
                 clearInterval(progressInterval);
                 nextSlide();
@@ -47,40 +80,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function nextSlide() {
         currentSlide = (currentSlide + 1) % slides.length;
-        updateSlide();
-        setTimeout(resetProgress, 50);
+        showSlide(currentSlide);
+        resetProgress();
     }
 
     function prevSlide() {
         currentSlide = (currentSlide - 1 + slides.length) % slides.length;
-        updateSlide();
-        setTimeout(resetProgress, 50);
+        showSlide(currentSlide);
+        resetProgress();
     }
 
-    // Init
-    updateSlide();
-    startProgress();
+    // Initialize
+    resetProgress();
 
-    // AOS
-    if (typeof AOS !== 'undefined') {
-        AOS.init({
-            once: false,
-            duration: 800,
-            easing: 'ease-in-out',
-            offset: 100,
-            delay: 100,
-        });
-    }
-
-    // Export scroll function globally
-    window.scrollPerformances = function (direction) {
-        const container = document.querySelector('.flex.overflow-x-auto');
-        const scrollAmount = 400;
-        if (!container) return;
-
-        container.scrollBy({
-            left: direction === 'left' ? -scrollAmount : scrollAmount,
-            behavior: 'smooth'
-        });
-    };
-});
+    // Expose controls to window
+    window.nextSlide = nextSlide;
+    window.prevSlide = prevSlide;
+}

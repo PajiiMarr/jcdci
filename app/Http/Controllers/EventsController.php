@@ -11,7 +11,7 @@ class EventsController extends Controller
     public function index()
     {
         track_page_view('events-public');
-        $events = Events::with(['media', 'posts.media'])->get();
+        $events = Events::orderBy('event_id', 'desc')->where('spp_status', 'publish')->with(['media', 'posts.media'])->get();
         $general_contents = General::latest()->first();
 
         return view('events', [

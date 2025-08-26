@@ -19,9 +19,10 @@
 
 <!-- OrgChart core and plugin (both from the same domain) -->
 <link rel="stylesheet" href="https://balkangraph.com/js/latest/OrgChart.css" />
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
 <script src="https://balkan.app/js/OrgChart.js"></script>
 {{-- <script src="https://balkan.app/js/OrgChart.editUI.js"></script> --}}
 
-@vite(['resources/css/app.css'])
+@vite('resources/css/app.css')
 {{--@livewireStyles--}}
 @fluxAppearance

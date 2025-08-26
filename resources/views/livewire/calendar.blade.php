@@ -155,17 +155,23 @@
                         data-event-card
                         data-title="{{ $event['title'] }}"
                         data-location="{{ $event['location'] }}"
+                        data-description="{{ $event['description'] }}"
                         data-start="{{ \Carbon\Carbon::parse($event['start'])->format('Y-m-d') }}"
                         data-end="{{ \Carbon\Carbon::parse($event['end'])->format('Y-m-d') }}"
                         data-status="{{ $event['status'] }}"
-                        data-image="{{ $event['file_data'] }}"
+                        data-image="{{ $event['file_data'] ? asset('storage/uploads/' . basename($event['file_data'])) : '' }}"
                         data-spp_status="{{ $event['spp_status'] }}"
                         data-id="{{ $event['event_id'] }}"
                     >
-                        <flux:modal.trigger name="view-event" >
-                            <div class="w-full h-40 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden">
+                        <flux:modal.trigger name="view-event">
+                            {{-- <div class="w-full h-40 bg-gray-200 rounded-lg flex items-center justify-center overflow-hidden">
                                 @if (!empty($event['file_data']))
-                                    <img src=" {{ $event['file_data'] }} " alt="Event Cover" class="w-full h-full object-cover">
+                                    <img 
+                                        src="{{ asset('storage/uploads/' . basename($event['file_data'])) }}" 
+                                        alt="Event Cover" 
+                                        class="w-full h-full object-cover"
+                                        onerror="this.onerror=null; this.src='{{ asset('images/default-event.jpg') }}'"
+                                    >
                                 @else
                                     <div class="flex flex-col items-center justify-center text-gray-500">
                                         <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -174,8 +180,7 @@
                                         <span>No Image</span>
                                     </div>
                                 @endif
-                            </div>
-            
+                            </div> --}}
                             <!-- Event Details -->
                             <div class="mt-4">
                                 <div class="flex items-center justify-between">
@@ -193,7 +198,7 @@
                             </div>
                         </flux:modal.trigger>
                     </div>
-                    @endforeach
+                @endforeach
                     
                     
                     {{ $sortedEvents->links() }} <!-- Livewire will render pagination links -->
@@ -202,15 +207,15 @@
             
             <div class="md:w-1/2 w-full h-3/4 bg-white dark:bg-red-900/20 rounded-xl shadow-sm border border-gray-200 dark:border-red-800/30 p-4">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Calendar</h2>
-                <div id="calendar" class="p-2 h-3/4" wire:ignore></div>
+                <div id="calendar" class="dark:text-black p-2 h-3/4" wire:ignore></div>
             </div>
         </div>
 
     <flux:modal 
         name="spp-confirmation"
         class="w-full md:w-123"
-        :variant="$isMobile ? 'flyout' : null"
-        :position="$isMobile ? 'bottom' : null"
+        variant="flyout"
+        position="bottom"
     >
         <flux:heading size="lg">Event Review</flux:heading>
         
@@ -234,8 +239,8 @@
         id="add-event" 
         name="add-event" 
         class="modal-center md:w-150" 
-        :variant="$isMobile ? 'flyout' : null"
-        :position="$isMobile ? 'bottom' : null"
+        variant="flyout"
+        position="bottom"
         :close-on-click-outside="true"
         :close-on-escape="true"
     >
@@ -244,53 +249,191 @@
                 <flux:heading size="lg">Add New Event</flux:heading>
                 <flux:text class="mt-2">Enter details for your new calendar event.</flux:text>
             </div>
+
             <flux:input id="event_name" label="Event Title" placeholder="Enter event title" />
             <flux:input id="location" label="Venue" placeholder="Enter venue" />
+            <flux:textarea id="description" label="Description" placeholder="Enter description" />
             <flux:input id="startStr" label="Start Date" value="" />
             <flux:input id="endStr" label="End Date" value="" />
-            <flux:label>
-                Photo
-            </flux:label>
-            <x-inputs.filepond wire:model="fileUpload"/>
+
+            {{-- Replace Flux radio group with a normal dropdown --}}
+            <div>
+                <label for="performance_type" class="block text-sm font-medium">Performance Type</label>
+                <select id="performance_type" name="performance_type" class="p-3 mt-1 bg-gray-700 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    <option value="engagement">Community Engagement</option>
+                    <option value="outreach">Cultural Outreach</option>
+                    <option value="event_related">Event Related</option>
+                </select>
+            </div>
+
             <div class="flex">
                 <flux:spacer />
-                <flux:button id="save-event" variant="primary">Save Event</flux:button>
+                <flux:button variant="filled" class="w-1/2 mx-1" wire:click="modal_close('add-event')">Close</flux:button>
+                <flux:button class="w-1/2 mx-1" id="save-event" variant="primary">Save Event</flux:button>
             </div>
         </div>
     </flux:modal>
+
 
     <flux:modal.trigger id="view-event-modal-trigger" name="view-event" style="display: none;">
         <flux:button>View Event</flux:button>
     </flux:modal.trigger>
 
-    <flux:modal id="view-event" name="view-event" variant="flyout" class="modal-center w-full sm:max-w-sm md:w-200">
-        <div class="space-y-6">
+    <flux:modal id="view-event" name="view-event" variant="flyout" position="bottom" class="h-160 border modal-center w-full">
+        <div class="space-y-6 overflow-y-hidden h-full">
             <div class="relative">
                 <flux:heading size="lg">Event Details</flux:heading>
                 <flux:text class="mt-2">View the details of the selected event.</flux:text>
-                <flux:dropdown class="absolute top-0 right-4 sm:right-1">
-                    <flux:button icon="dots-horizontal" class="border-none"></flux:button>
-                    <flux:menu>
-                        <flux:menu.item icon="paper-airplane" data-publish-event x-show="window.selectedEventSppStatus === 'preview'">Publish</flux:menu.item>
-                        <flux:menu.separator />
-                        
-                        <flux:menu.item icon="pen" data-edit-event>Edit</flux:menu.item>
-                        <flux:menu.separator />
-                        
-                        <flux:menu.item variant="danger" icon="trash" data-delete-event>Delete</flux:menu.item>
-                    </flux:menu>
-                </flux:dropdown>
-            </div>
+                <div class="absolute top-0 right-4 sm:right-1" x-data="{ open: false }">
+    <!-- Trigger Button -->
+    <button 
+        @click="open = !open"
+        class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700"
+    >
+        <!-- Dots icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" 
+             viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M12 6h.01M12 12h.01M12 18h.01" />
+        </svg>
+    </button>
 
-            <div class="w-full h-48 bg-gray-200 rounded-lg overflow-hidden">
+    <!-- Dropdown Menu -->
+    <div 
+        x-show="open"
+        @click.outside="open = false"
+        class="absolute right-0 mt-2 w-40 bg-white dark:bg-gray-800 border border-gray-200 
+               dark:border-gray-700 rounded-lg shadow-lg z-50"
+    >
+        <ul class="py-1 text-sm text-gray-700 dark:text-gray-200">
+            <!-- Publish -->
+            <li>
+                <button 
+                    id="publish-menu-item"
+                    wire:click="confirmPublish({{ $selectedEventDataId ?? 'null' }})"
+                    class="w-full flex items-center px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700"
+                >
+                 Publish
+                </button>
+            </li>
+
+            <!-- Edit -->
+            <li>
+                <button 
+                    class="w-full flex items-center px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700"
+data-edit-event
+                >
+                 Edit
+                </button>
+            </li>
+
+            <!-- Delete -->
+            <li>
+                <button 
+                    class="w-full flex items-center px-4 py-2 text-red-600 hover:bg-red-100 
+                           dark:hover:bg-red-700 dark:text-red-400"
+data-delete-event
+                >
+                 Delete
+                </button>
+            </li>
+        </ul>
+    </div>
+</div>
+            </div>
+            <section class=" flex flex-col overflow-scroll md:flex md:flex-row  w-full justify-between  h-100 md:overflow-visible">
+                <div class="w-full md:w-1/2 mx-2">
+                    <flux:input id="view_event_name" label="Event Title" value="" disabled />
+                    <flux:input id="view_location" label="Venue" value="" disabled />
+                    <flux:textarea id="view_description" label="Description" value="" disabled />
+                    <flux:input id="view_startStr" label="Start Date" value="" disabled />
+                    <flux:input id="view_endStr" label="End Date" value="" disabled />
+                    <flux:input id="view_status" label="Status" value="" disabled />
+                </div>
+                <div class="w-full md:w-1/2 h-full mx-2 overflow-scroll">
+                    <h2 class="text-lg font-semibold mb-2">Album</h2>
+                    <div class="mb-4">
+                        <x-inputs.filepond 
+                            wire:model="album" 
+                            multiple 
+                            allowImagePreview 
+                            allowVideoPreview
+                            acceptedFileTypes="['image/*', 'video/*']"
+                        />
+                        {{-- <p>hello: {{ $selectedEventDataId }}</p> --}}
+                        <flux:button 
+                            wire:click="uploadAlbum({{ $selectedEventDataId ?? 'null' }})" 
+                            class="mt-2 w-full"
+                            :disabled="!count($album)"
+                        >
+                            Upload Media
+                        </flux:button>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-2 overflow-y-auto max-h-[300px]">
+                        @foreach($eventMedia as $media)
+                            <div class="relative group">
+                                @if(Str::startsWith($media['type'], 'image'))
+                                    <img 
+                                        src="{{ asset('storage/uploads/gallery/' . basename($media['file_data'])) }}" 
+                                        alt="Event media" 
+                                        class="w-full h-full object-cover rounded"
+                                    >
+                                @elseif(Str::startsWith($media['type'], 'video'))
+                                    <video 
+                                        src="{{ asset('storage/uploads/gallery/' . basename($media['file_data'])) }}" 
+                                        class="w-full h-full object-cover rounded"
+                                        controls
+                                    ></video>
+                                @endif
+                                
+                                <!-- Delete button - visible on hover (desktop) and always on mobile -->
+                                <flux:modal.trigger
+                                    id="delete-media-confirm" 
+                                    name="delete-media-confirm" 
+                                >
+                                    <button 
+                                    wire:click="confirmDeleteMedia({{ $media['media_id'] }})"
+                                    class="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 md:group-hover:opacity-100 lg:group-hover:opacity-100 xl:group-hover:opacity-100 sm:opacity-100"
+                                    title="Delete media"
+                                    >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </flux:modal.trigger>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <!-- Delete Confirmation Modal -->
+                    <flux:modal 
+                        id="delete-media-confirm" 
+                        name="delete-media-confirm" 
+                        class="modal-center md:w-150"
+                        variant="flyout"
+                        position="bottom"
+                    >
+                        <div class="space-y-6">
+                            <div>
+                                <flux:heading size="lg">Delete Media</flux:heading>
+                                <flux:text class="mt-2">Are you sure you want to delete this media?</flux:text>
+                            </div>
+                            <div class="flex">
+                                <flux:spacer />
+                                <div class="flex justify-between w-full">
+                                    <flux:button wire:click="modal_close('delete-media-confirm')" class="w-1/2 mx-1" variant="filled">Cancel</flux:button>
+                                    <flux:button wire:click="deleteMediaConfirmed" class="w-1/2 mx-1" variant="primary">Delete</flux:button>
+                                </div>
+                            </div>
+                        </div>
+                    </flux:modal>
+                </div>
+            </section>
+
+            {{-- <div class="w-full h-48 bg-gray-200 rounded-lg overflow-hidden">
                 <img id="view_event_image" src="" alt="Event Cover" class="w-full h-full object-cover">
-            </div>
-
-            <flux:input id="view_event_name" label="Event Title" value="" disabled />
-            <flux:input id="view_location" label="Venue" value="" disabled />
-            <flux:input id="view_startStr" label="Start Date" value="" disabled />
-            <flux:input id="view_endStr" label="End Date" value="" disabled />
-            <flux:input id="view_status" label="Status" value="" disabled />
+            </div> --}}
         </div>
     </flux:modal>
 
@@ -309,23 +452,24 @@
         name="edit-event" 
         data-modal-name="edit-event"
         class="modal-center md:w-150"
-        :variant="$isMobile ? 'flyout' : null"
-        :position="$isMobile ? 'bottom' : null"
+        variant="flyout"
+        position="bottom"
     >
         <div class="space-y-6">
             <div>
                 <flux:heading size="lg">Edit Event</flux:heading>
                 <flux:text class="mt-2">Modify details for your event.</flux:text>
             </div>
-            <div class="w-full h-48 bg-gray-200 rounded-lg overflow-hidden">
+            {{-- <div class="w-full h-48 bg-gray-200 rounded-lg overflow-hidden">
                 <img id="edit_event_image" src="" alt="Event Cover" class="w-full h-full object-cover">
-            </div>
+            </div> --}}
             <flux:input id="edit_event_name" label="Event Title" placeholder="Enter event title" />
             <flux:input id="edit_location" label="Venue" placeholder="Enter venue" />
+            <flux:textarea id="edit_description" label="Description" placeholder="Enter description" />
             <flux:input id="edit_startStr" label="Start Date" value="" disabled />
             <flux:input id="edit_endStr" label="End Date" value="" disabled />
             <flux:input id="edit_status" label="Status" value="" disabled />
-            <x-inputs.filepond wire:model="editFileUpload" allowImagePreview allowFileTypeValidation acceptedFileTypes="image/*"/>
+            
             <div class="flex">
                 <flux:spacer />
                 <div class="flex justif-between w-full">
@@ -345,8 +489,8 @@
         name="delete-event" 
         data-modal-name="delete-event"
         class="modal-center md:w-150"
-        :variant="$isMobile ? 'flyout' : null"
-        :position="$isMobile ? 'bottom' : null"
+        variant="flyout"
+        position="bottom"
     >
         <div class="space-y-6">
             <div>
@@ -372,21 +516,21 @@
         id="publish-event" 
         name="publish-event" 
         class="modal-center md:w-150"
-        :variant="$isMobile ? 'flyout' : null"
-        :position="$isMobile ? 'bottom' : null"
+        variant="flyout"
+        position="bottom"
     >
         <div class="space-y-6">
             <div>
                 <flux:heading size="lg">Publish Event</flux:heading>
                 <flux:text class="mt-2">Are you sure you want to publish this event?</flux:text>
             </div>
-            <flux:input id="publish_event_name" label="Event Title" value="" disabled />
+            <flux:input wire:model="selectedEventName" label="Event Title" value="" disabled />
             <flux:input id="publish_event_id" type="hidden" />
             <div class="flex">
                 <flux:spacer />
                 <div class="flex justify-between w-full">
                     <flux:button wire:click="modal_close('publish-event')" class="w-1/2 mx-1" variant="filled">Cancel</flux:button>
-                    <flux:button id="confirm-publish-event" class="w-1/2 mx-1" variant="primary">Confirm Publish</flux:button>
+                    <flux:button wire:click="publishEvent" class="w-1/2 mx-1" variant="primary">Confirm Publish</flux:button>
                 </div>
             </div>
         </div>

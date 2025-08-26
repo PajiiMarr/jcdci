@@ -1,6 +1,7 @@
 import { Calendar } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction'; 
+import multiMonthPlugin from '@fullcalendar/multimonth'
 import Swiper from 'swiper';
 
 import '@fullcalendar/daygrid/index.cjs';
@@ -12,20 +13,22 @@ document.addEventListener('livewire:navigated', () => {
 
     var calendarEl = document.getElementById('calendar');
     var calendar = new Calendar(calendarEl, {
-        plugins: [dayGridPlugin, interactionPlugin],
-        initialView: 'dayGridMonth',
+        plugins: [multiMonthPlugin, interactionPlugin],
+        initialView: 'multiMonthYear',
         selectMirror: true, // Add this for better mobile feedback
         longPressDelay: 50, // Reduce long press delay for mobile
         selectable: true,
         events: (window.events || []).map(event => ({
             ...event,
-            allDay: true
+            allDay: true,
+            // display: "background",
         })),
         select: function (info) {
             window.selectedEventRange = info;
 
             document.getElementById('event_name').value = '';
             document.getElementById('location').value = '';
+            document.getElementById('description').value = '';
             document.getElementById('startStr').value = info.startStr;
             document.getElementById('endStr').value = info.endStr;
 
@@ -38,11 +41,15 @@ document.addEventListener('livewire:navigated', () => {
             window.selectedEventData = info.event;
             window.selectedEventDataId = info.event.id;
             window.selectedEventSppStatus = info.event.extendedProps.spp_status || 'preview';
+            window.selectedCommunityEngagement = info.event.extendedProps.community_engagement || 'false';
+
+            console.log("windowclicked" + window.selectedEventSppStatus)
             
             
             document.getElementById('view-event-modal-trigger').click();
             document.getElementById('view_event_name').value = info.event.title;
             document.getElementById('view_location').value = info.event.extendedProps.location || 'N/A';
+            document.getElementById('view_description').value = info.event.extendedProps.description || 'N/A';
             document.getElementById('view_startStr').value = info.event.startStr.split('T')[0];
             document.getElementById('view_endStr').value = info.event.endStr.split('T')[0];
             document.getElementById('view_status').value = info.event.extendedProps.status || 'Upcoming';
@@ -142,16 +149,22 @@ document.addEventListener('livewire:navigated', () => {
 
     FilePond.parse(document.body);
 
-
     document.getElementById('save-event').addEventListener('click', function() {
         var title = document.getElementById('event_name').value;
         var location = document.getElementById('location').value;
+        var description = document.getElementById('description').value;
+        var performance_type = document.getElementById('performance_type').value;
+        
         if (title) {
             Livewire.dispatch("addEvent", {
-                title: title,
-                location: location,
-                start: window.selectedEventRange.startStr,
-                end: window.selectedEventRange.endStr
+                data: {  // Wrap all parameters in a 'data' object
+                    title: title,
+                    location: location,
+                    description: description,
+                    performance_type: performance_type,
+                    start: window.selectedEventRange.startStr,
+                    end: window.selectedEventRange.endStr
+                }
             });
         }
     });
@@ -161,9 +174,10 @@ document.addEventListener('livewire:navigated', () => {
             const eventData = window.selectedEventData;
             console.log('Selected event data:', eventData);
     
-            document.getElementById('edit_event_image').src = eventData.extendedProps.file_data || '';
+            // document.getElementById('edit_event_image').src = eventData.extendedProps.file_data || '';
             document.getElementById('edit_event_name').value = eventData.title;
             document.getElementById('edit_location').value = eventData.extendedProps.location || 'N/A';
+            document.getElementById('edit_description').value = eventData.extendedProps.description || 'N/A';
             document.getElementById('edit_startStr').value = eventData.startStr.split('T')[0];
             document.getElementById('edit_endStr').value = eventData.endStr.split('T')[0];
             document.getElementById('edit_status').value = eventData.extendedProps.status || 'Upcoming';
@@ -201,6 +215,7 @@ document.addEventListener('livewire:navigated', () => {
     document.getElementById('save-edit-event').addEventListener('click', function () {
         var updatedTitle = document.getElementById('edit_event_name').value;
         var updatedLocation = document.getElementById('edit_location').value;
+        var updatedDescription = document.getElementById('edit_description').value;
     
         if (updatedTitle) {
             Livewire.dispatch("updateEvent", {
@@ -208,6 +223,7 @@ document.addEventListener('livewire:navigated', () => {
                     id: window.selectedEventDataId,
                     title: updatedTitle,
                     location: updatedLocation,
+                    description: updatedDescription,
                     start: window.selectedEventData.startStr,
                     end: window.selectedEventData.endStr,
                 }
@@ -224,17 +240,27 @@ document.addEventListener('livewire:navigated', () => {
         });
     });
 
-    document.getElementById('confirm-publish-event').addEventListener('click', function () {
-        var eventId = document.getElementById('publish_event_id').value;
-        
-        if (eventId) {
-            Livewire.dispatch("publishEvent", {
-                data: {
-                    id: eventId,
-                }
-            });
+    document.getElementById('save-label-event').addEventListener('click', function () {
+        Livewire.on("labelEvent", {
+            data: {
+                id: window.selectedEventDataId,
+            }
+        });
+    });
+
+    document.addEventListener('click', function(event) {
+        if (event.target.id === 'confirm-publish-event' || event.target.closest('#confirm-publish-event')) {
+            var eventId = document.getElementById('publish_event_id').value;
+            console.log("Confirm Publish clicked, ID: " + eventId);
+            
+            if (eventId) {
+                // Pass ID directly instead of as an object
+                Livewire.dispatch("publishEvent", eventId);
+            }
         }
     });
+
+
 
     document.getElementById('close-view-modal').addEventListener('click', function() {
         Livewire.dispatch('close-flux-modal', { name: 'view-event' });
@@ -252,74 +278,103 @@ document.addEventListener('click', function (e) {
     }
 });
 
-function openEventModal(el) {
-    const title = el.getAttribute('data-title');
-    const location = el.getAttribute('data-location');
-    const start = el.getAttribute('data-start');
-    const end = el.getAttribute('data-end');
-    const status = el.getAttribute('data-status');
-    const image = el.getAttribute('data-image');
-    const id = el.getAttribute('data-id');
-    const sppStatus = el.getAttribute('data-spp_status');
-
-    // Set the values in the view modal
-    document.getElementById('view_event_name').value = title;
-    document.getElementById('view_location').value = location;
-    document.getElementById('view_startStr').value = start;
-    document.getElementById('view_endStr').value = end;
-    document.getElementById('view_status').value = status;
-
-    // Set the event image
-    const eventImage = document.getElementById('view_event_image');
-    if (image) {
-        eventImage.src = image;
-        eventImage.style.display = 'block';
-    } else {
-        eventImage.style.display = 'none';
+Livewire.on('album-uploaded', () => {
+    // Refresh the event data to show new media
+    const eventId = window.selectedEventDataId;
+    if (eventId) {
+        Livewire.dispatch('loadEvents');
     }
+});
 
-    // Create a mock event object similar to FullCalendar's structure
-    window.selectedEventData = {
-        title: title,
+function openEventModal(el) {
+    const eventData = {
+        id: el.getAttribute('data-id'),
+        title: el.getAttribute('data-title'),
+        startStr: el.getAttribute('data-start'),
+        endStr: el.getAttribute('data-end'),
+        sppStatus: el.getAttribute('data-spp_status'),
         extendedProps: {
-            location: location,
-            status: status,
-            file_data: image,
-            spp_status: sppStatus
-        },
-        startStr: start + 'T00:00:00', // Add time component to match FullCalendar format
-        endStr: end + 'T00:00:00',
-        id: id
+            location: el.getAttribute('data-location'),
+            description: el.getAttribute('data-description'),
+            status: el.getAttribute('data-status'),
+            file_data: el.getAttribute('data-image'),
+            spp_status: el.getAttribute('data-spp_status'),
+        }
     };
-    
-    window.selectedEventDataId = id;
-    window.selectedEventSppStatus = sppStatus || 'preview';
 
+    // Store for other handlers
+    window.selectedEventData = eventData;
+    window.selectedEventDataId = eventData.id;
+    console.log("spp status " + eventData.sppStatus)
+    const publishMenuItem = document.getElementById('publish-menu-item');
+        if (eventData.sppStatus === 'preview') {
+            publishMenuItem.style.display = 'block';
+        } else {
+            publishMenuItem.style.display = 'none';
+        }
+
+
+    console.log("Selected event data:", window.selectedEventData);
+
+    // Set the view modal values
+    document.getElementById('view_event_name').value = eventData.title;
+    document.getElementById('view_location').value = eventData.extendedProps.location || '';
+    document.getElementById('view_description').value = eventData.extendedProps.description || '';
+    document.getElementById('view_startStr').value = eventData.startStr || '';
+    document.getElementById('view_endStr').value = eventData.endStr || '';
+    document.getElementById('view_status').value = eventData.extendedProps.status || '';
+
+    // Dispatch Livewire event
+    Livewire.dispatch('setEventIdForAlbum', { eventId: eventData.id });
+
+    // Open the view modal
     document.getElementById('view-event-modal-trigger').click();
-    
-    // Update publish menu visibility after modal opens
+
     setTimeout(() => {
         updatePublishMenuVisibility();
     }, 100);
 }
 
+
+// Store the media ID to be deleted
+let mediaToDelete = null;
+
+function confirmDeleteMedia(mediaId) {
+    mediaToDelete = mediaId;
+    console.log("media to delete" + mediaToDelete);
+}
+
 // Function to update publish menu item visibility (moved outside for global access)
 function updatePublishMenuVisibility() {
-    const publishMenuItem = document.querySelector('[data-publish-event]');
-    const publishMenuSeparator = publishMenuItem?.previousElementSibling;
+    // Add debug logs
+    console.log('Updating publish menu visibility. Current status:', window.selectedEventSppStatus);
+    
+    // More robust selector
+    const publishMenuItem = document.querySelector('flux:menu.item[data-publish-event]');
+    const publishMenuSeparator = publishMenuItem?.closest('flux:menu')?.querySelector('flux:menu.separator');
     
     if (publishMenuItem) {
+        console.log('Publish menu item found');
+        
         if (window.selectedEventSppStatus === 'preview') {
+            console.log('Setting publish menu to visible');
             publishMenuItem.style.display = 'block';
-            if (publishMenuSeparator && publishMenuSeparator.tagName === 'FLUX:MENU.SEPARATOR') {
+            publishMenuItem.removeAttribute('hidden');
+            if (publishMenuSeparator) {
                 publishMenuSeparator.style.display = 'block';
+                publishMenuSeparator.removeAttribute('hidden');
             }
         } else {
+            console.log('Hiding publish menu');
             publishMenuItem.style.display = 'none';
-            if (publishMenuSeparator && publishMenuSeparator.tagName === 'FLUX:MENU.SEPARATOR') {
+            publishMenuItem.setAttribute('hidden', 'true');
+            if (publishMenuSeparator) {
                 publishMenuSeparator.style.display = 'none';
+                publishMenuSeparator.setAttribute('hidden', 'true');
             }
         }
+    } else {
+        console.warn('Publish menu item not found');
     }
 }
 
@@ -357,4 +412,9 @@ Livewire.hook('message.processed', (message, component) => {
     if (message.updateQueue.some(update => update.method === 'syncInput' && update.name === 'tab')) {
         initSwiper();
     }
+});
+
+// Add this listener to refresh the view when media is loaded
+Livewire.on('event-media-loaded', () => {
+    // This will ensure the view updates with the new media
 });

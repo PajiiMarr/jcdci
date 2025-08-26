@@ -17,19 +17,19 @@ return new class extends Migration
             $table->string('spp_status')->default('preview');
             $table->timestamps();
         
-            $table->unsignedBigInteger('event_id')->nullable();
+            // $table->unsignedBigInteger('event_id')->nullable();
         
-            $table->foreign('event_id')
-                ->references('event_id')
-                ->on('events')
-                ->onDelete('set null');
+            // $table->foreign('event_id')
+            //     ->references('event_id')
+            //     ->on('events')
+            //     ->onDelete('set null');
             
-            $table->unsignedBigInteger('performance_id')->nullable();
+            // $table->unsignedBigInteger('performance_id')->nullable();
         
-            $table->foreign('performance_id')
-                ->references('performance_id')
-                ->on('performances')
-                ->onDelete('set null');
+            // $table->foreign('performance_id')
+            //     ->references('performance_id')
+            //     ->on('performances')
+            //     ->onDelete('set null');
         
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->softDeletes();

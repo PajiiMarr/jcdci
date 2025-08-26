@@ -15,8 +15,11 @@ use Illuminate\Support\Facades\DB;
 use App\Models\General;
 use App\Models\Slides;
 use App\Models\Media;
-use App\Models\CoreValues;
+use App\Models\Objectives;
+// use App\Models\CoreValues;
 use App\Models\Logs;
+
+use App\Models\SocialMedia;
 
 class ManageSite extends Component
 {
@@ -25,8 +28,12 @@ class ManageSite extends Component
     protected $listeners = ['postUploaded' => '$refresh', 'file-uploaded' => 'handleFileUpload'];
 
     #[Validate([
-        'site_title' => 'required|string|max:255',
+        'official_name' => 'required|string|max:255',
+        'date_of_establishment' => 'required|string|max:255',
+        'registering_body' => 'required|string|max:255',
+        'registration_number' => 'required|string|max:255',
         'about_us' => 'required|string|max:1000',
+        'membership' => 'required|string|max:1000',
         'contact_email' => 'required|email|max:255',
         'contact_number' => 'required|string|max:15',
         'address' => 'required|string|max:255',
@@ -41,20 +48,36 @@ class ManageSite extends Component
         'emoji' => 'nullable|string|max:10',
     ])]
 
-    public $editValues = [];
+    public $official_name = 'Jambangan';
+    public $date_of_establishment = '2008-06-13';
+    public $registering_body = 'Securities and Exchange Commision';
+    public $registration_number = 'CN200827672';
+
+    public $editObjectives = [];
+    public $editSocialMedias = [];
     public $coverEditValues = [];
     
     public $general_contents;
+    public $social_medias;
+    public $social_medias_list = [];
 
 
     public $site_title;
-    public $about_us;
-    public $contact_email;
-    public $contact_number;
-    public $address;
+    public $about_us = "The Jambangan Cultural Dance Company, Inc. was founded by individuals passionate about preserving Philippine traditional dances. “Jambangan,” meaning “land of flowers,” symbolizes a space where these diverse expressions can thrive.
+
+From its humble beginnings, the group has grown into a respected institution, known for authentic and creative performances. It was founded by the late Prof. Alicia Lourdes M. Soriano, with leadership now shared by Co-Founder Dr. Ma. Blancaflor R. Jimeno.
+
+Jambangan has performed across the Philippines and abroad, training youth in traditional and modern styles.
+
+As the official Dance Ambassador of the Western Mindanao State University United General Alumni Association, all former members of the university's dance troupe are now part of the company—carrying forward its values and mission to protect and promote Philippine dance traditions.";
+    public $membership = "All members of the Jambangan Cultural Dance Troupe of Western Mindanao State University will automatically become members of the Jambangan Cultural Dance Company, Inc. No membership fee will be collected. The Jambangan Cultural Dance Company, Inc. may accept new members through an audition process, which takes place every July 1 during the yearly Ganeral Assembly. All applicants will undergo an evaluation, and final approval will be made by the Artistic Director and the Board of Trustees.";
+    public $contact_email = "jcdci@gmail.com";
+    public $contact_number = "0927 635 1229";
+    public $address = 'College of Sports Science and Physical Education, Western Mindanao State University, Normal Road, Baliwasan, Zamboanga City';
     public $logo_path;
-    public $mission;
-    public $vision;
+    public $vision = "The Jambangan Cultural Dance Company, Inc. is a leading advocate in promoting and preserving Filipino dances by actively training artists, connecting communities, and sharing the beauty of Philippine cultural heritage across generations and global audiences, earning recognition both locally and internationally.";
+    public $mission = "The Jambangan Cultural Dance Company, Inc. propagates and promotes Filipino culture through performances, workshops, cultural research, teaching, and international engagements to share and build a strong global connection.";
+    // public $objectives;
     public $title;
     public $subtitle;
     public $file_path;
@@ -62,8 +85,8 @@ class ManageSite extends Component
     public $core_value_description;
     public $emoji;
 
-    public $core_values = [];
-
+    public $objectives = [];
+    public $description;
 
     public $cover_medias = [];
     public $showEditModal = false;
@@ -72,19 +95,32 @@ class ManageSite extends Component
     public $editingSubtitle = '';
     public $showDeleteModal = false;
 
+    public $platform;
+    public $page_name;
+    public $link;
+
+
+
     public function mount()
     {
         $this->generalContents();
         $this->coverMedias();
-        $this->coreValues();
+        $this->getObjectives();
+        $this->getSocialMedias();
 
         if($this->general_contents){
             $this->site_title = $this->general_contents->site_title;
             $this->about_us = $this->general_contents->about_us;
-            $this->contact_email = $this->general_contents->contact_email;
-            $this->contact_number = $this->general_contents->contact_number;
-            $this->mission = $this->general_contents->mission;
-            $this->vision = $this->general_contents->vision;
+            $this->contact_email = $this->general_contents->contact_email ?? $this->contact_email;
+            $this->contact_number = $this->general_contents->contact_number ?? $this->contact_number;
+            $this->mission = $this->general_contents->mission ?? $this->mission;
+            $this->vision = $this->general_contents->vision ?? $this->vision;
+        }
+
+        if($this->social_medias){
+            $this->platform = $this->social_medias->platform;
+            $this->page_name= $this->social_medias->page_name;
+            $this->link = $this->social_medias->link;
         }
 
         // Initialize coverEditValues for all media items
@@ -94,6 +130,79 @@ class ManageSite extends Component
                 'subtitle' => $media->subtitle,
                 'file_path' => $media->file_data,
             ];
+        }
+    }
+
+    public function socialMedia(){
+        $this->social_medias = SocialMedia::latest()->first();
+    }
+
+    public function saveOurStory()
+    {
+        try {
+            DB::beginTransaction();
+            
+            $general = General::updateOrCreate(
+                ['id' => $this->social_medias->id ?? null],
+                [
+                    'about_us' => $this->about_us,
+                    'membership' => $this->membership,
+                ]
+            );
+            
+            DB::commit();
+
+            Logs::create([
+                'action' => 'Updated site identity',
+                'navigation' => 'manage-site',
+                'user_id' => Auth::id(),
+                'general_id' => $this->general_contents->id ?? null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $this->generalContents();
+            session()->flash('message', 'Site identity updated successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Save site identity failed: ' . $e->getMessage());
+            session()->flash('error', 'Failed to update site identity: ' . $e->getMessage());
+        }
+    }
+
+    public function saveLegalExistence()
+    {
+        try {
+            DB::beginTransaction();
+            
+            $general = General::updateOrCreate(
+                ['id' => $this->general_contents->id ?? null],
+                [
+                    'official_name' => $this->official_name,
+                    'registering_body' => $this->registering_body,
+                    'date_of_establishment' => $this->date_of_establishment,
+                    'registration_number' => $this->registration_number,
+                    'address' => $this->address,
+                ]
+            );
+            
+            DB::commit();
+
+            Logs::create([
+                'action' => 'Updated site identity',
+                'navigation' => 'manage-site',
+                'user_id' => Auth::id(),
+                'general_id' => $this->general_contents->id ?? null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $this->generalContents();
+            session()->flash('message', 'Site identity updated successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Save site identity failed: ' . $e->getMessage());
+            session()->flash('error', 'Failed to update site identity: ' . $e->getMessage());
         }
     }
 
@@ -111,14 +220,25 @@ class ManageSite extends Component
         }
     }
 
-    public function coreValues(){
-        $this->core_values = CoreValues::all();
+    public function getObjectives(){
+        $this->objectives = Objectives::all();
+        foreach ($this->objectives as $core) {
+            $this->editObjectives[$core->id] = [
+                // 'title' => $core->core_value_title,
+                'description' => $core->description,
+                // 'emoji' => $core->emoji,
+            ];
+        }
+    }
 
-        foreach ($this->core_values as $core) {
-            $this->editValues[$core->id] = [
-                'title' => $core->core_value_title,
-                'description' => $core->core_value_description,
-                'emoji' => $core->emoji,
+    public function getSocialMedias(){
+        $this->social_medias_list = SocialMedia::all();
+        foreach ($this->social_medias_list as $core) {
+            $this->editSocialMedias[$core->id] = [
+                'platform' => $core->platform,
+                'page_name' => $core->page_name,
+                'link' => $core->link,
+                // 'emoji' => $core->emoji,
             ];
         }
     }
@@ -176,124 +296,163 @@ class ManageSite extends Component
     }
 
 
-    public function save()
+    // public function save()
+    // {
+    //     Log::debug('Starting manage-site save process');
+    //     Log::debug('Site Title: ' . $this->site_title);
+    //     Log::debug('About Us: ' . $this->about_us);
+    //     Log::debug('Contact Email: ' . $this->contact_email);
+    //     Log::debug('Contact Number: ' . $this->contact_number);
+    //     Log::debug('File Path: ' . $this->file_path);
+    //     Log::debug('Mission: ' . $this->mission);
+    //     Log::debug('Vision: ' . $this->vision);
+    //     Log::debug('Cover Title: ' . $this->title);
+    //     Log::debug('Cover Sub-title: ' . $this->subtitle);
+    //     Log::debug('Core Value Title: ' . $this->core_value_title);
+    //     Log::debug('Core Value Description: ' . $this->core_value_description); 
+    //     Log::debug('Address: ' . $this->address);
+    //     try {
+    //         DB::beginTransaction();
+
+    //         if ($this->logo_path) {
+    //             // Store the file and get the path (relative to disk root)
+    //             $logoPath = $this->logo_path->store('logos', 's3');
+                
+    //             // Get the public URL if needed
+    //             $logoUrl = config('filesystems.disks.s3.url') . '/' . $logoPath;
+    //         }
+
+    //         if ($this->core_value_title && $this->core_value_description) {
+    //             CoreValues::create([
+    //                 'core_value_title' => $this->core_value_title,
+    //                 'core_value_description' => $this->core_value_description,
+    //                 'emoji' => $this->emoji,
+    //             ]);
+    //         }
+
+    
+    //         // Save general settings
+    //         $general = General::updateOrCreate(
+    //             ['id' => $this->general_contents->id ?? null],
+    //             [
+    //                 'site_title' => $this->site_title,
+    //                 'about_us' => $this->about_us,
+    //                 'contact_email' => $this->contact_email,
+    //                 'contact_number' => $this->contact_number,
+    //                 'logo_path' => $logoUrl ?? '',
+    //                 'mission' => $this->mission,
+    //                 'vision' => $this->vision,
+    //                 'address' => $this->address,
+    //             ]
+    //         );
+    
+    //         // Only create new slide if we have file data
+    //         if (!empty($this->file_path)) {
+    //             $slides = Slides::create([
+    //                 'title' => $this->title,
+    //                 'subtitle' => $this->subtitle,
+    //             ]);
+                
+    //             if (!$slides) {
+    //                 throw new \Exception('Failed to create slide');
+    //             }
+    
+    //             if (is_object($this->file_path) && method_exists($this->file_path, 'store')) {
+    //                 $path = $this->file_path->store('uploads', 'public');
+    //                 $url = Storage::url($path);
+    
+    //                 Media::create([
+    //                     'slide_id' => $slides['slide_id'],
+    //                     'file_data' => $path,
+    //                     'type' => $this->getMediaType($this->file_path->extension()),
+    //                 ]);
+    //             }
+    //         }
+    
+    //         DB::commit();
+
+    //         Logs::create([
+    //             'action' => 'Updated site settings',
+    //             'navigation' => 'manage-site',
+    //             'user_id' => Auth::id(),
+    //             'general_id' => $this->general_contents->id ?? null,
+    //             'created_at' => now(),
+    //             'updated_at' => now(),
+    //         ]);
+
+    //         Log::debug('Saved successfully' . $this->general_contents);   
+    
+    //         // Refresh data without resetting
+    //         $this->coreValues();
+    //         $this->generalContents();
+    //         if (!empty($this->file_path)) {
+    //             $this->coverMedias();
+    //         }
+            
+    //     } catch (\Exception $e) {
+    //         DB::rollBack();
+    //         Log::error('Creation failed: ' . $e->getMessage());
+    //         $this->addError('save', 'Failed to create post: ' . $e->getMessage());
+    //     }
+    // }
+
+    public function deleteSocialMedia($id)
     {
-        Log::debug('Starting manage-site save process');
-        Log::debug('Site Title: ' . $this->site_title);
-        Log::debug('About Us: ' . $this->about_us);
-        Log::debug('Contact Email: ' . $this->contact_email);
-        Log::debug('Contact Number: ' . $this->contact_number);
-        Log::debug('File Path: ' . $this->file_path);
-        Log::debug('Mission: ' . $this->mission);
-        Log::debug('Vision: ' . $this->vision);
-        Log::debug('Cover Title: ' . $this->title);
-        Log::debug('Cover Sub-title: ' . $this->subtitle);
-        Log::debug('Core Value Title: ' . $this->core_value_title);
-        Log::debug('Core Value Description: ' . $this->core_value_description); 
-        Log::debug('Address: ' . $this->address);
         try {
             DB::beginTransaction();
-
-            if ($this->logo_path) {
-                // Store the file and get the path (relative to disk root)
-                $logoPath = $this->logo_path->store('logos', 's3');
-                
-                // Get the public URL if needed
-                $logoUrl = config('filesystems.disks.s3.url') . '/' . $logoPath;
-            }
-
-            if ($this->core_value_title && $this->core_value_description) {
-                CoreValues::create([
-                    'core_value_title' => $this->core_value_title,
-                    'core_value_description' => $this->core_value_description,
-                    'emoji' => $this->emoji,
-                ]);
-            }
-
-    
-            // Save general settings
-            $general = General::updateOrCreate(
-                ['id' => $this->general_contents->id ?? null],
-                [
-                    'site_title' => $this->site_title,
-                    'about_us' => $this->about_us,
-                    'contact_email' => $this->contact_email,
-                    'contact_number' => $this->contact_number,
-                    'logo_path' => $logoUrl ?? '',
-                    'mission' => $this->mission,
-                    'vision' => $this->vision,
-                    'address' => $this->address,
-                ]
-            );
-    
-            // Only create new slide if we have file data
-            if (!empty($this->file_path)) {
-                $slides = Slides::create([
-                    'title' => $this->title,
-                    'subtitle' => $this->subtitle,
-                ]);
-                
-                if (!$slides) {
-                    throw new \Exception('Failed to create slide');
-                }
-    
-                if (is_object($this->file_path) && method_exists($this->file_path, 'store')) {
-                    $path = $this->file_path->store('uploads', 's3');
-                    $url = Storage::url($path);
-    
-                    Media::create([
-                        'slide_id' => $slides['slide_id'],
-                        'file_data' => $path,
-                        'type' => $this->getMediaType($this->file_path->extension()),
-                    ]);
-                }
-            }
-    
-            DB::commit();
-
-            Logs::create([
-                'action' => 'Updated site settings',
-                'navigation' => 'manage-site',
-                'user_id' => Auth::user()->user_id,
-                'general_id' => $this->general_contents->id ?? null,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            Log::debug('Saved successfully' . $this->general_contents);   
-    
-            // Refresh data without resetting
-            $this->coreValues();
-            $this->generalContents();
-            if (!empty($this->file_path)) {
-                $this->coverMedias();
-            }
             
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Creation failed: ' . $e->getMessage());
-            $this->addError('save', 'Failed to create post: ' . $e->getMessage());
-        }
-    }
-
-    public function deleteCoreValue($id)
-    {
-        try {
-            DB::beginTransaction();
-            
-            $coreValue = CoreValues::findOrFail($id);
-            $coreValue->delete();
+            $social_media = SocialMedia::findOrFail($id);
+            $social_media->delete();
             
             DB::commit();
             
             // Close modal and refresh data
-            $this->dispatch('close-modal', ['name' => 'delete-core-value-' . $id]);
-            $this->coreValues();
+            // $this->dispatch('close-modal', ['name' => 'delete-core-value-' . $id]);
+            // $this->coreValues();
+            // $this->modal('edit-core-value-' . $id)->close();
+
+            $this->modal('delete-social-media-' . $id)->close();
+            $this->getSocialMedias();
 
             Logs::create([
-                'action' => 'Deleted a core value',
+                'action' => 'Deleted an objective',
                 'navigation' => 'manage-site',
-                'user_id' => Auth::user()->user_id,
+                'user_id' => Auth::id(),
+                'general_id' => $social_media->id ?? null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            
+            session()->flash('message', 'Core value deleted successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Delete core value failed: ' . $e->getMessage());
+            session()->flash('error', 'Failed to delete core value: ' . $e->getMessage());
+        }
+    }
+
+    public function deleteObjective($id)
+    {
+        try {
+            DB::beginTransaction();
+            
+            $objective = Objectives::findOrFail($id);
+            $objective->delete();
+            
+            DB::commit();
+            
+            // Close modal and refresh data
+            // $this->dispatch('close-modal', ['name' => 'delete-core-value-' . $id]);
+            // $this->coreValues();
+            // $this->modal('edit-core-value-' . $id)->close();
+
+            $this->modal('delete-core-value-' . $id)->close();
+            $this->getObjectives();
+
+            Logs::create([
+                'action' => 'Deleted an objective',
+                'navigation' => 'manage-site',
+                'user_id' => Auth::id(),
                 'general_id' => $this->general_contents->id ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -306,33 +465,64 @@ class ManageSite extends Component
             session()->flash('error', 'Failed to delete core value: ' . $e->getMessage());
         }
     }
-    
-    public function updateCoreValue($id)
+
+    public function updateSocialMedia($id)
     {
-        $title = $this->editValues[$id]['title'] ?? null;
-        $description = $this->editValues[$id]['description'] ?? null;
-        $emoji = $this->editValues[$id]['emoji'] ?? null;
+        $platform = $this->editSocialMedias[$id]['platform'] ?? null;
+        $page_name = $this->editSocialMedias[$id]['page_name'] ?? null;
+        $link = $this->editSocialMedias[$id]['link'] ?? null;
     
-        if ($title && $description) {
-            $coreValue = CoreValues::findOrFail($id);
-            $coreValue->core_value_title = $title;
-            $coreValue->core_value_description = $description;
-            $coreValue->emoji = $emoji;
-            $coreValue->save();
+        if ($platform && $page_name && $link) {
+            $social_media = SocialMedia::findOrFail($id);
+            $social_media->platform = $platform;
+            $social_media->page_name = $page_name;
+            $social_media->link = $link;
+            // $coreValue->core_value_description = $description;
+            // $coreValue->emoji = $emoji;
+            $social_media->save();
 
             Logs::create([
-                'action' => 'Updated a core value',
+                'action' => 'Updated an Social Media.',
                 'navigation' => 'manage-site',
-                'user_id' => Auth::user()->user_id,
+                'user_id' => Auth::id(),
+                'general_id' => $social_media->id ?? null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            
+            $this->modal('edit-social-media-' . $id)->close();
+            $this->getSocialMedias(); // refresh the list
+        } else {
+            Log::error("empty description");
+        }
+    }
+    
+    public function updateObjective($id)
+    {
+        // $title = $this->editValues[$id]['title'] ?? null;
+        $description = $this->editObjectives[$id]['description'] ?? null;
+        // $emoji = $this->editValues[$id]['emoji'] ?? null;
+    
+        if ($description) {
+            $objective = Objectives::findOrFail($id);
+            $objective->description = $description;
+            // $coreValue->core_value_description = $description;
+            // $coreValue->emoji = $emoji;
+            $objective->save();
+
+            Logs::create([
+                'action' => 'Updated an Objective.',
+                'navigation' => 'manage-site',
+                'user_id' => Auth::id(),
                 'general_id' => $this->general_contents->id ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
             
             $this->modal('edit-core-value-' . $id)->close();
-            $this->coreValues(); // refresh the list
+            $this->getObjectives(); // refresh the list
         } else {
-            $this->addError('editValues', 'Both title and description are required.');
+            Log::error("empty description");
         }
     }
 
@@ -372,15 +562,12 @@ class ManageSite extends Component
                 'subtitle' => $this->editingSubtitle
             ]);
     
-            // Update media file if new file was uploaded
             if ($this->file_path) {
-                // Delete old file from storage
-                if (Storage::disk('s3')->exists($this->editingMedia->file_data)) {
-                    Storage::disk('s3')->delete($this->editingMedia->file_data);
+                if (Storage::disk('public')->exists($this->editingMedia->file_data)) {
+                    Storage::disk('public')->delete($this->editingMedia->file_data);
                 }
                 
-                // Store new file
-                $path = $this->file_path->store('uploads', 's3');
+                $path = $this->file_path->store('uploads', 'public');
                 
                 // Update media record
                 $this->editingMedia->update([
@@ -397,7 +584,7 @@ class ManageSite extends Component
             Logs::create([
                 'action' => 'Updated cover media',
                 'navigation' => 'manage-site',
-                'user_id' => Auth::user()->user_id,
+                'user_id' => Auth::id(),
                 'slide_id' => $this->editingMedia->slide_id,
                 'media_id' => $this->editingMedia->media_id,
                 'created_at' => now(),
@@ -441,8 +628,8 @@ class ManageSite extends Component
             }
             
             // Delete the media file from storage
-            if (Storage::disk('s3')->exists($this->editingMedia->file_data)) {
-                Storage::disk('s3')->delete($this->editingMedia->file_data);
+            if (Storage::disk('public')->exists($this->editingMedia->file_data)) {
+                Storage::disk('public')->delete($this->editingMedia->file_data);
             }
             
             // Delete the media record
@@ -456,7 +643,7 @@ class ManageSite extends Component
             Logs::create([
                 'action' => 'Deleted cover media',
                 'navigation' => 'manage-site',
-                'user_id' => Auth::user()->user_id,
+                'user_id' => Auth::id(),
                 'slide_id' => $this->editingMedia->slide_id,
                 'media_id' => $this->editingMedia->media_id,
                 'created_at' => now(),
@@ -493,7 +680,7 @@ class ManageSite extends Component
             Logs::create([
                 'action' => 'Updated site identity',
                 'navigation' => 'manage-site',
-                'user_id' => Auth::user()->user_id,
+                'user_id' => Auth::id(),
                 'general_id' => $this->general_contents->id ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -524,7 +711,7 @@ class ManageSite extends Component
             Logs::create([
                 'action' => 'Updated mission and vision',
                 'navigation' => 'manage-site',
-                'user_id' => Auth::user()->user_id,
+                'user_id' => Auth::id(),
                 'general_id' => $this->general_contents->id ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -540,16 +727,16 @@ class ManageSite extends Component
         }
     }
 
-    public function saveCoreValue()
+    public function saveObjectives()
     {
         try {
             DB::beginTransaction();
             
-            if ($this->core_value_title && $this->core_value_description) {
-                CoreValues::create([
-                    'core_value_title' => $this->core_value_title,
-                    'core_value_description' => $this->core_value_description,
-                    'emoji' => $this->emoji,
+            if ($this->description) {
+                Objectives::create([
+                    'description' => $this->description,
+                    // 'core_value_description' => $this->core_value_description,
+                    // 'emoji' => $this->emoji,
                 ]);
             }
             
@@ -558,20 +745,54 @@ class ManageSite extends Component
             Logs::create([
                 'action' => 'Added a core value',
                 'navigation' => 'manage-site',
-                'user_id' => Auth::user()->user_id,
+                'user_id' => Auth::id(),
                 'general_id' => $this->general_contents->id ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-            $this->coreValues();
-            $this->core_value_title = '';
-            $this->core_value_description = '';
-            $this->emoji = '';
+            $this->getObjectives();
+            $this->description = '';
+            // $this->core_value_description = '';
+            // $this->emoji = '';
             session()->flash('message', 'Core value added successfully!');
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Save core value failed: ' . $e->getMessage());
             session()->flash('error', 'Failed to add core value: ' . $e->getMessage());
+        }
+    }
+
+    public function saveSocialMedias()
+    {
+        try {
+            DB::beginTransaction();
+            
+            $social_media = SocialMedia::updateOrCreate(
+                ['id' => $this->social_medias->id ?? null],
+                [
+                    'platform' => $this->platform,
+                    'page_name' => $this->page_name,
+                    'link' => $this->link,
+                    // 'address' => $this->address,
+                ]
+            );
+            
+            DB::commit();
+
+            Logs::create([
+                'action' => 'Updated social media',
+                'navigation' => 'manage-site',
+                'user_id' => Auth::id(),
+                'general_id' => $this->social_medias->id ?? null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $this->getSocialMedias();
+            session()->flash('message', 'Contact details updated successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Save contact details failed: ' . $e->getMessage());
+            session()->flash('error', 'Failed to update contact details: ' . $e->getMessage());
         }
     }
 
@@ -585,7 +806,7 @@ class ManageSite extends Component
                 [
                     'contact_email' => $this->contact_email,
                     'contact_number' => $this->contact_number,
-                    'address' => $this->address,
+                    // 'address' => $this->address,
                 ]
             );
             
@@ -594,7 +815,7 @@ class ManageSite extends Component
             Logs::create([
                 'action' => 'Updated contact details',
                 'navigation' => 'manage-site',
-                'user_id' => Auth::user()->user_id,
+                'user_id' => Auth::id(),
                 'general_id' => $this->general_contents->id ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -624,8 +845,8 @@ class ManageSite extends Component
                 }
     
                 if (is_object($this->file_path) && method_exists($this->file_path, 'store')) {
-                    $path = $this->file_path->store('uploads', 's3');
-                    $url = config('filesystems.disks.s3.url') . '/' . $path;
+                    $path = $this->file_path->store('uploads', 'public');
+                    $url = Storage::url($path);
     
                     Media::create([
                         'slide_id' => $slides['slide_id'],
@@ -633,14 +854,17 @@ class ManageSite extends Component
                         'type' => $this->getMediaType($this->file_path->extension()),
                     ]);
                 }
+                Log::debug("This is the slide variable: " . $slides);
             }
             
             DB::commit();
 
+            // Log::debug("This is the slide variable: " . $slides);
+
             Logs::create([
                 'action' => 'Added cover media',
                 'navigation' => 'manage-site',
-                'user_id' => Auth::user()->user_id,
+                'user_id' => Auth::id(),
                 'slide_id' => $slides['slide_id'],
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -663,19 +887,19 @@ class ManageSite extends Component
             DB::beginTransaction();
             
             if ($this->logo_path) {
-                $logoPath = $this->logo_path->store('logos', 's3');
-                $logoUrl = config('filesystems.disks.s3.url') . '/' . $logoPath;
-                
+                // Store in public/uploads
+                $logoPath = $this->logo_path->store('uploads', 'public');
+
                 $general = General::updateOrCreate(
                     ['id' => $this->general_contents->id ?? null],
-                    ['logo_path' => $logoUrl]
+                    ['logo_path' => $logoPath]
                 );
             }
 
             Logs::create([
                 'action' => 'Updated logo',
                 'navigation' => 'manage-site',
-                'user_id' => Auth::user()->user_id,
+                'user_id' => Auth::id(),
                 'general_id' => $this->general_contents->id ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -691,6 +915,9 @@ class ManageSite extends Component
             session()->flash('error', 'Failed to update logo: ' . $e->getMessage());
         }
     }
+
+
+    
 
     public function render()
     {

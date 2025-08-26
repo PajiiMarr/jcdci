@@ -313,6 +313,7 @@ class BookingsComponent extends Component
             } else {
                 $booking->status = 'upcoming';
             }
+            $booking->request_status = "accepted";
             $booking->save();
             $this->selectedBooking = $booking;
             session()->flash('success', 'Booking accepted and set to ' . ucfirst($booking->status) . '.');

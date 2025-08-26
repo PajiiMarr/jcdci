@@ -5,23 +5,27 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\General;
 use App\Models\Booking;
+use App\Models\SocialMedia;
 use Illuminate\Support\Facades\Session;
 
 class BookingController extends Controller
 {
     public function index()
     {
-        // Admin view for managing bookings
         $bookings = Booking::orderBy('created_at', 'desc')->get();
         return view('bookings', compact('bookings'));
     }
-
+    
     public function publicIndex()
     {
         $general_contents = General::latest()->first();
+        $social_medias_list = SocialMedia::get();
+        $bookings = Booking::orderBy('created_at', 'desc')->get();
         
         return view('bookings-public', [
-            'general_contents' => $general_contents
+            'bookings '=> $bookings,
+            'social_medias_list'=> $social_medias_list,
+            'general_contents' => $general_contents,
         ]);
     }
 

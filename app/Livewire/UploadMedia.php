@@ -9,7 +9,7 @@ use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
 use Livewire\Attributes\Reactive;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades;
 use Illuminate\Support\Facades\DB;
 use App\Models\Events;
 use App\Models\Posts;
@@ -18,6 +18,7 @@ use App\Models\Performances;
 use FFMpeg\FFMpeg;
 use FFMpeg\Coordinate\TimeCode;
 use App\Models\Logs;
+use Illuminate\Support\Facades\Log;
 
 class UploadMedia extends Component
 {
@@ -144,9 +145,9 @@ class UploadMedia extends Component
         if (isset($data['filename'])) {
             $tempPath = 'livewire-tmp/' . $data['filename'];
 
-            if (Storage::disk('local')->exists($tempPath)) {
+            if (Storage::disk('public')->exists($tempPath)) {
                 $file = new \Illuminate\Http\UploadedFile(
-                    Storage::disk('local')->path($tempPath),
+                    Storage::disk('public')->path($tempPath),
                     $data['filename']
                 );
 
@@ -218,7 +219,7 @@ class UploadMedia extends Component
                     if (is_object($file) && method_exists($file, 'store')) {
                         $path = $file->store(
                             'uploads', // Your desired folder in S3
-                            's3' // The disk name configured in config/filesystems.php
+                            'public' // The disk name configured in config/filesystems.php
                         );
 
                         // Get the full public URL

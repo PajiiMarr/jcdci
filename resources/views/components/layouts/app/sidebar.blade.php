@@ -16,14 +16,22 @@
                     <flux:navlist.item icon="home-icon" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
                 </flux:navlist.group>
 
-                <flux:navlist.group class="grid">
+                {{-- <flux:navlist.group class="grid">
                     <flux:navlist.item icon="sparkle" :href="route('performances')" :current="request()->routeIs('performances')" wire:navigate>{{ __('Performances') }}</flux:navlist.item>
                 </flux:navlist.group>
                 
                 <flux:navlist.group class="grid">
                     <flux:navlist.item icon="paper" :href="route('posts')" :current="request()->routeIs('posts')" wire:navigate>{{ __('Posts') }}</flux:navlist.item>
+                </flux:navlist.group> --}}
+
+                <flux:navlist.group class="grid">
+                    <flux:navlist.item icon="featured" :href="route('featured')" :current="request()->routeIs('featured')" wire:navigate>{{ __('Featured') }}</flux:navlist.item>
                 </flux:navlist.group>
 
+                {{-- <flux:navlist.group class="grid">
+                    <flux:navlist.item icon="event-calendar" :href="route('community')" :current="request()->routeIs('community')" wire:navigate>{{ __('Community') }}</flux:navlist.item>
+                </flux:navlist.group> --}}
+                
                 <flux:navlist.group class="grid">
                     <flux:navlist.item icon="event-calendar" :href="route('events')" :current="request()->routeIs('events')" wire:navigate>{{ __('Events') }}</flux:navlist.item>
                 </flux:navlist.group>
@@ -55,49 +63,35 @@
             <flux:spacer />
 
             <!-- Desktop User Menu -->
-            <flux:dropdown position="bottom" align="start">
-                <flux:profile
-                    :name="auth()->user()->name"
-                    :initials="auth()->user()->initials()"
-                    icon-trailing="chevrons-up-down"
-                />
+            <div x-data="{ open: false }" class="relative">
+                <button @click="open = !open" class="flex w-full items-center gap-2 px-3 py-2 rounded-lg bg-zinc-200 dark:bg-zinc-700 hover:bg-zinc-300 dark:hover:bg-zinc-600">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
+                        {{ auth()->user()->initials() }}
+                    </span>
+                    <span class="hidden md:block">{{ auth()->user()->name }}</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 15l-7-7-7 7"/>
+                    </svg>
+                </button>
 
-                <flux:menu class="w-[220px]">
-                    <flux:menu.radio.group>
-                        <div class="p-0 text-sm font-normal">
-                            <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                                <span class="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg">
-                                    <span
-                                        class="flex h-full w-full items-center justify-center rounded-lg bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white"
-                                    >
-                                        {{ auth()->user()->initials() }}
-                                    </span>
-                                </span>
-
-                                <div class="grid flex-1 text-left text-sm leading-tight">
-                                    <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
-                                    <span class="truncate text-xs">{{ auth()->user()->email }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </flux:menu.radio.group>
-
-                    <flux:menu.separator />
-
-                    <flux:menu.radio.group>
-                        <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>{{ __('Settings') }}</flux:menu.item>
-                    </flux:menu.radio.group>
-
-                    <flux:menu.separator />
-
-                    <form method="POST" action="{{ route('logout') }}" class="w-full">
+                <!-- Dropdown (opens upwards) -->
+                <div x-show="open" @click.away="open = false"
+                    class="absolute right-0 bottom-full mb-2 w-56 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg shadow-lg z-50">
+                    <div class="px-4 py-3 text-sm">
+                        <p class="font-semibold">{{ auth()->user()->name }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ auth()->user()->email }}</p>
+                    </div>
+                    <div class="border-t border-gray-200 dark:border-zinc-700"></div>
+                    <a href="/settings/profile" class="block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-zinc-700">{{ __('Settings') }}</a>
+                    <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
+                        <button type="submit" class="w-full text-left block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-zinc-700">
                             {{ __('Log Out') }}
-                        </flux:menu.item>
+                        </button>
                     </form>
-                </flux:menu>
-            </flux:dropdown>
+                </div>
+            </div>
+
         </flux:sidebar>
 
         <!-- Mobile User Menu -->
@@ -106,53 +100,43 @@
 
             <flux:spacer />
 
-            <flux:dropdown position="top" align="end">
-                <flux:profile
-                    :initials="auth()->user()->initials()"
-                    icon-trailing="chevron-down"
-                />
+            <!-- Mobile User Menu -->
+    <div x-data="{ open: false }" class="relative">
+        <button @click="open = !open" class="flex items-center gap-2 p-2 rounded-lg bg-zinc-200 dark:bg-zinc-700 hover:bg-zinc-300 dark:hover:bg-zinc-600">
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
+                {{ auth()->user()->initials() }}
+            </span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+        </button>
 
-                <flux:menu>
-                    <flux:menu.radio.group>
-                        <div class="p-0 text-sm font-normal">
-                            <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                                <span class="relative flex h-8 w-8 shrink-0 overflow-hidden rounded-lg">
-                                    <span
-                                        class="flex h-full w-full items-center justify-center rounded-lg bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white"
-                                    >
-                                        {{ auth()->user()->initials() }}
-                                    </span>
-                                </span>
+        <!-- Dropdown -->
+        <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-56 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-lg shadow-lg z-50">
+            <div class="px-4 py-3 text-sm">
+                <p class="font-semibold">{{ auth()->user()->name }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">{{ auth()->user()->email }}</p>
+            </div>
+            <div class="border-t border-gray-200 dark:border-zinc-700"></div>
+            <a href="/settings/profile" class="block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-zinc-700">{{ __('Settings') }}</a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="w-full text-left block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-zinc-700">
+                    {{ __('Log Out') }}
+                </button>
+            </form>
+        </div>
+    </div>
 
-                                <div class="grid flex-1 text-left text-sm leading-tight">
-                                    <span class="truncate font-semibold">{{ auth()->user()->name }}</span>
-                                    <span class="truncate text-xs">{{ auth()->user()->email }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </flux:menu.radio.group>
-
-                    <flux:menu.separator />
-
-                    <flux:menu.radio.group>
-                        <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>{{ __('Settings') }}</flux:menu.item>
-                    </flux:menu.radio.group>
-
-                    <flux:menu.separator />
-
-                    <form method="POST" action="{{ route('logout') }}" class="w-full">
-                        @csrf
-                        <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
-                            {{ __('Log Out') }}
-                        </flux:menu.item>
-                    </form>
-                </flux:menu>
-            </flux:dropdown>
         </flux:header>
 
         {{ $slot }}
 
-        @vite(['resources/js/app.js'])
+        @vite('resources/js/app.js')
+        <!-- Include FullCalendar CSS -->
+
+        <!-- Include FullCalendar JS -->
+        <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
         @fluxScripts
     </body>
 </html>

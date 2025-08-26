@@ -13,7 +13,14 @@ return new class extends Migration
     {
         Schema::create('general', function (Blueprint $table) {
             $table->id();
-            $table->string('site_title')->default('Jambangan');
+            $table->string('official_name')->nullable();
+            $table->date('date_of_establishment')->nullable();
+            $table->string('registering_body')->nullable();
+            $table->string('registration_number')->nullable();
+            $table->string('membership')->nullable();
+            $table->string('objectives')->nullable();
+            // $table->string('objectives')->nullable();
+
             $table->string('about_us')->nullable(); // Store about us content
             $table->string('contact_email')->nullable(); // Store contact email
             $table->string('contact_number')->nullable(); // Store contact email

@@ -5,16 +5,9 @@
 
 <div class="flex h-full w-full flex-col">
     <div class="container mx-auto px-4 py-6">
-        <div class="mb-6 flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ __('Site Management') }}</h1>
-                <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Configure your site settings and appearance') }}</p>
-            </div>
-        </div>
-
-        <div class="mt-6 space-y-6">
+        <div class="space-y-6">
             <!-- Site Identity Card -->
-            <form wire:submit.prevent="saveSiteIdentity" class="bg-white dark:bg-zinc-900 shadow rounded-2xl p-6 border border-zinc-200 dark:border-zinc-700">
+            {{-- <form wire:submit.prevent="saveSiteIdentity" class="bg-white dark:bg-zinc-900 shadow rounded-2xl p-6 border border-zinc-200 dark:border-zinc-700">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100">{{ __('Site Identity') }}</h2>
                     <flux:button type="submit" variant="primary" size="sm">
@@ -25,18 +18,34 @@
                     <!-- Site Title -->
                     <div>
                         <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Title') }}</label>
-                        <input type="text" wire:model="site_title" placeholder="{{ __('Site Title') }}"
+                        <input type="text" wire:model="site_txitle" placeholder="{{ __('Site Title') }}"
                             class="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
                 </div>
-            </form>
+            </form> --}}
 
             <!-- About Page Content -->
             <div class="bg-white dark:bg-zinc-900 shadow rounded-2xl p-6 border border-zinc-200 dark:border-zinc-700">
                 <h2 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-6">{{ __('About Page Content') }}</h2>
                 
                 <!-- Our Story -->
-                <form wire:submit.prevent="saveSiteIdentity" class="mb-8 border-t pt-4">
+                <form wire:submit.prevent="saveLegalExistence" class="mb-8 border-t pt-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-md font-semibold text-zinc-700 dark:text-zinc-200">{{ __('Legal Existence and Registration') }}</h3>
+                        <flux:button type="submit" variant="primary" size="sm">
+                            {{ __('Save Changes') }}
+                        </flux:button>
+                    </div>
+                    <div>
+                            <flux:input class="my-3" type="text" wire:model="official_name" label="Official Name"/>
+                            <flux:input class="my-3" type="date" wire:model="date_of_establishment" label="Date of Establishment"/>
+                            <flux:input class="my-3" type="text" wire:model="registering_body" label="Registering Body"/>
+                            <flux:input class="my-3" type="text" wire:model="registration_number" label="Registration Number"/>
+                            <flux:input class="my-3" type="text" wire:model="address" label="Address"/>
+                    </div>
+                </form>
+
+                <form wire:submit.prevent="saveOurStory" class="mb-8 border-t pt-4">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-md font-semibold text-zinc-700 dark:text-zinc-200">{{ __('Our Story') }}</h3>
                         <flux:button type="submit" variant="primary" size="sm">
@@ -44,33 +53,38 @@
                         </flux:button>
                     </div>
                     <div>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-2">{{ __('This content will appear in the "Our Story" section of the About page.') }}</p>
-                        <flux:textarea type="text" wire:model="about_us" placeholder="{{ __('Write your story here...') }}"
+                        <flux:textarea class="my-3" label="History" type="text" wire:model="about_us" placeholder="{{ __('Write your story here...') }}"
                             class="w-full h-48 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                         </flux:textarea>
+
+                        <flux:textarea class="my-3" label="Membership" type="text" wire:model="membership" placeholder="{{ __('Write your story here...') }}"
+                            class="w-full h-48 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </flux:textarea>
+
+
                     </div>
+                    
                 </form>
 
                 <!-- Mission and Vision -->
                 <form wire:submit.prevent="saveMissionVision" class="mb-8 border-t pt-4">
                     <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-md font-semibold text-zinc-700 dark:text-zinc-200">{{ __('Mission and Vision') }}</h3>
+                        <h3 class="text-md font-semibold text-zinc-700 dark:text-zinc-200">{{ __('Vision and Mission') }}</h3>
                         <flux:button type="submit" variant="primary" size="sm">
                             {{ __('Save Changes') }}
                         </flux:button>
                     </div>
                     <div class="grid gap-6">
                         <div>
-                            <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Mission') }}</label>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-2">{{ __('This content will appear in the "Mission" section of the About page.') }}</p>
-                            <flux:textarea type="text" wire:model="mission" placeholder="{{ __('Write your mission statement here...') }}"
+                            <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Vision') }}</label>
+                            <flux:textarea type="text" wire:model="vision" placeholder="{{ __('Write your vision statement here...') }}"
                                 class="w-full h-32 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </flux:textarea>
                         </div>
+
                         <div>
-                            <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Vision') }}</label>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-2">{{ __('This content will appear in the "Vision" section of the About page.') }}</p>
-                            <flux:textarea type="text" wire:model="vision" placeholder="{{ __('Write your vision statement here...') }}"
+                            <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Mission') }}</label>
+                            <flux:textarea type="text" wire:model="mission" placeholder="{{ __('Write your mission statement here...') }}"
                                 class="w-full h-32 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </flux:textarea>
                         </div>
@@ -78,57 +92,53 @@
                 </form>
 
                 <!-- Core Values -->
-                <form wire:submit.prevent="saveCoreValue" class="mb-8 border-t pt-4">
+                <form wire:submit.prevent="saveObjectives" class="mb-8 border-t pt-4">
                     <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-md font-semibold text-zinc-700 dark:text-zinc-200">{{ __('Core Values') }}</h3>
+                        <h3 class="text-md font-semibold text-zinc-700 dark:text-zinc-200">{{ __('Our Objectives') }}</h3>
                         <flux:button type="submit" variant="primary" size="sm">
                             {{ __('Save Changes') }}
                         </flux:button>
                     </div>
                     <div class="grid gap-6">
-                        @forelse ($core_values as $core_value)
+                        @forelse ($objectives as $objective)
                             <div class="p-6 bg-zinc-100 dark:bg-zinc-800 rounded-xl relative transform transition-all duration-300 hover:scale-105 hover:shadow-lg">
                                 <div class="flex items-start gap-4">
-                                    <div class="text-4xl">{{ $core_value->emoji }}</div>
                                     <div class="flex-1">
-                                        <h3 class="text-lg font-bold text-zinc-800 dark:text-zinc-100">{{ $core_value->core_value_title }}</h3>
-                                        <p class="text-sm text-zinc-600 dark:text-zinc-300 mt-2">{{ $core_value->core_value_description }}</p>
+                                        <h3 class="text-lg font-bold text-zinc-800 dark:text-zinc-100">{{ $objective->description }}</h3>
                                     </div>
                                 </div>
 
                                 <div class="flex justify-end gap-2 mt-4">
                                     {{-- Edit Button --}}
-                                    <flux:modal.trigger name="edit-core-value-{{ $core_value->id }}">
+                                    <flux:modal.trigger name="edit-core-value-{{ $objective->id }}">
                                         <flux:button size="sm">Edit</flux:button>
                                     </flux:modal.trigger>
 
                                     {{-- Delete Button --}}
-                                    <flux:modal.trigger name="delete-core-value-{{ $core_value->id }}">
+                                    <flux:modal.trigger name="delete-core-value-{{ $objective->id }}">
                                         <flux:button size="sm">Delete</flux:button>
                                     </flux:modal.trigger>
                                 </div>
                             </div>
 
                             {{-- Modal for editing --}}
-                            <flux:modal name="edit-core-value-{{ $core_value->id }}" class="md:w-96">
+                            <flux:modal 
+                                name="edit-core-value-{{ $objective->id }}" 
+                                class="w-full md:w-123"
+                                variant="flyout"
+                                position="bottom"
+                            >
                                 <div class="space-y-6">
                                     <div>
-                                        <flux:heading size="lg">Edit Core Value</flux:heading>
-                                        <flux:text class="mt-2">Update the core value details.</flux:text>
+                                        <flux:heading size="lg">Edit Object</flux:heading>
+                                        <flux:text class="mt-2">Update the Objective details.</flux:text>
                                     </div>
 
-                                    <div>
-                                        <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Emoji') }}</label>
-                                        <input type="text" wire:model.defer="editValues.{{ $core_value->id }}.emoji" placeholder="🎭"
-                                            class="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                                    </div>
-
-                                    <flux:input label="Title" wire:model.defer="editValues.{{ $core_value->id }}.title" />
-                                    <flux:input label="Description" wire:model.defer="editValues.{{ $core_value->id }}.description" />
+                                    <flux:input label="Description" wire:model.defer="editObjectives.{{ $objective->id }}.description" />
 
                                     <div class="flex">
                                         <flux:spacer />
-                                        <flux:button type="button" variant="primary" wire:click="updateCoreValue({{ $core_value->id }})">
+                                        <flux:button type="button" variant="primary" wire:click="updateObjective({{ $objective->id }})">
                                             Save Changes
                                         </flux:button>
                                     </div>
@@ -136,18 +146,23 @@
                             </flux:modal>
 
                             {{-- Modal for deleting core value --}}
-                            <flux:modal name="delete-core-value-{{ $core_value->id }}" class="md:w-96">
+                            <flux:modal
+                                name="delete-core-value-{{ $objective->id }}" 
+                                class="w-full md:w-123"
+                                variant="flyout"
+                                position="bottom"
+                            >
                                 <div class="space-y-6">
                                     <div>
-                                        <flux:heading size="lg">Delete Core Value</flux:heading>
-                                        <flux:text class="mt-2">Are you sure you want to delete this core value?</flux:text>
+                                        <flux:heading size="lg">Delete Objective</flux:heading>
+                                        <flux:text class="mt-2">Are you sure you want to delete this objective?</flux:text>
                                     </div>
                                     <div class="flex">
                                         <flux:spacer />
                                         <flux:button 
                                             type="button" 
                                             variant="danger" 
-                                            wire:click="deleteCoreValue({{ $core_value->id }})"
+                                            wire:click="deleteObjective({{ $objective->id }})"
                                             wire:loading.attr="disabled">
                                             Delete
                                         </flux:button>
@@ -156,28 +171,16 @@
                             </flux:modal>
                         @empty
                             <div class="mb-4 border-b pb-4">
-                                <p class="text-md text-zinc-500 dark:text-zinc-400">{{ __('No core values available.') }}</p>
+                                <p class="text-md text-zinc-500 dark:text-zinc-400">{{ __('No objectives available.') }}</p>
                             </div>
                         @endforelse
 
                         <div class="mt-6">
-                            <h4 class="text-md font-semibold text-zinc-700 dark:text-zinc-200 mb-4">{{ __('Add New Core Value') }}</h4>
+                            <h4 class="text-md font-semibold text-zinc-700 dark:text-zinc-200 mb-4">{{ __('Add New Objective') }}</h4>
                             <div class="grid gap-4">
                                 <div>
-                                    <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Emoji') }}</label>
-                                    <input type="text" wire:model="emoji" placeholder="🎭"
-                                        class="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Core Value') }}</label>
-                                    <input type="text" wire:model="core_value_title" placeholder="{{ __('Input for core value...') }}"
-                                        class="w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Core Value Description') }}</label>
-                                    <flux:textarea type="text" wire:model="core_value_description" placeholder="{{ __('Input for core value description...') }}"
+                                    <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Objective Description') }}</label>
+                                    <flux:textarea type="text" wire:model="description" placeholder="{{ __('Input for objective description...') }}"
                                         class="w-full h-32 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                                     </flux:textarea>
                                 </div>
@@ -204,13 +207,113 @@
                         <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Contact Number') }}</label>
                         <input type="contact_number" wire:model="contact_number" placeholder="09-1234-5678"
                             class="my-2 w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                        
-                        <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Address') }}</label>
-                        <input type="address" wire:model="address" placeholder="Address"
-                            class="my-2 w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
                 </div>
             </form>
+
+
+            <form wire:submit.prevent="saveSocialMedias" class="mb-8 border-t pt-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-md font-semibold text-zinc-700 dark:text-zinc-200">{{ __('Social Medias') }}</h3>
+                        <flux:button type="submit" variant="primary" size="sm">
+                            {{ __('Save Changes') }}
+                        </flux:button>
+                    </div>
+                    <div class="grid gap-6">
+                        @forelse ($social_medias_list as $sm)
+                            <div class="p-6 bg-zinc-100 dark:bg-zinc-800 rounded-xl relative transform transition-all duration-300 hover:scale-105 hover:shadow-lg">
+                                <div class="flex items-start gap-4">
+                                    <div class="flex-1">
+                                        <h3 class="text-lg font-bold text-zinc-800 dark:text-zinc-100">{{ $sm->page_name }}</h3>
+                                        <p>{{ $sm->platform }}</p>
+                                        <a href="{{ $sm->link }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline">
+                                            {{ $sm->link }}
+                                        </a>
+
+                                    </div>
+                                </div>
+
+                                <div class="flex justify-end gap-2 mt-4">
+                                    {{-- Edit Button --}}
+                                    <flux:modal.trigger name="edit-social-media-{{ $sm->id }}">
+                                        <flux:button size="sm">Edit</flux:button>
+                                    </flux:modal.trigger>
+
+                                    {{-- Delete Button --}}
+                                    <flux:modal.trigger name="delete-social-media-{{ $sm->id }}">
+                                        <flux:button size="sm">Delete</flux:button>
+                                    </flux:modal.trigger>
+                                </div>
+                            </div>
+
+                            {{-- Modal for editing --}}
+                            <flux:modal 
+                                name="edit-social-media-{{ $sm->id }}" 
+                                class="w-full md:w-123"
+                                variant="flyout"
+                                position="bottom"
+                            >
+                                <div class="space-y-6">
+                                    <div>
+                                        <flux:heading size="lg">Edit Social Media</flux:heading>
+                                        <flux:text class="mt-2">Update the Objective details.</flux:text>
+                                    </div>
+
+                                    <flux:input label="platform" wire:model.defer="editSocialMedias.{{ $sm->id }}.platform" />
+                                    <flux:input label="page_name" wire:model.defer="editSocialMedias.{{ $sm->id }}.page_name" />
+                                    <flux:input label="link" wire:model.defer="editSocialMedias.{{ $sm->id }}.link" />
+
+                                    <div class="flex">
+                                        <flux:spacer />
+                                        <flux:button type="button" variant="primary" wire:click="updateSocialMedia({{ $sm->id }})">
+                                            Save Changes
+                                        </flux:button>
+                                    </div>
+                                </div>
+                            </flux:modal>
+
+                            {{-- Modal for deleting core value --}}
+                            <flux:modal
+                                name="delete-social-media-{{ $sm->id }}" 
+                                class="w-full md:w-123"
+                                variant="flyout"
+                                position="bottom"
+                            >
+                                <div class="space-y-6">
+                                    <div>
+                                        <flux:heading size="lg">Delete Social Media</flux:heading>
+                                        <flux:text class="mt-2">Are you sure you want to delete this social media?</flux:text>
+                                    </div>
+                                    <div class="flex">
+                                        <flux:spacer />
+                                        <flux:button 
+                                            type="button" 
+                                            variant="danger" 
+                                            wire:click="deleteSocialMedia({{ $sm->id }})"
+                                            wire:loading.attr="disabled">
+                                            Delete
+                                        </flux:button>
+                                    </div>
+                                </div>
+                            </flux:modal>
+                        @empty
+                            <div class="mb-4 border-b pb-4">
+                                <p class="text-md text-zinc-500 dark:text-zinc-400">{{ __('No social medias available.') }}</p>
+                            </div>
+                        @endforelse
+
+                        <div class="mt-6">
+                            <h4 class="text-md font-semibold text-zinc-700 dark:text-zinc-200 mb-4">{{ __('Add New Social Media') }}</h4>
+                            <div class="grid gap-4">
+                                <div>
+                                    <flux:input class="my-3" type="text" wire:model="platform" label="Platform" />
+                                    <flux:input class="my-3" type="text" wire:model="page_name" label="Page Name" />
+                                    <flux:input class="my-3" type="text" wire:model="link" label="Link" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
 
             <!-- Cover Medias -->
             <form wire:submit.prevent="saveCoverMedia" class="bg-white dark:bg-zinc-900 shadow rounded-2xl p-6 border border-zinc-200 dark:border-zinc-700">
@@ -221,37 +324,42 @@
                     </flux:button>
                 </div>
                 @forelse ($cover_medias as $medias)
-                <div wire:key="cover-media-{{ $medias->id }}" class="w-full rounded-lg border p-3 md:border-none flex flex-col border-b pb-3 md:flex-row gap-4 mb-4">
-                    <div class="w-full border-b md:border-none md:w-1/2">
-                        @if ($medias->type == 'image')
-                            <img src="{{ config('filesystems.disks.s3.url') }}/{{ $medias->file_data }}" alt="Cover Image" class="w-full h-48 object-cover rounded-lg mb-4">
-                        @elseif ($medias->type == 'video')
-                            <video controls class="w-full h-48 object-cover rounded-lg mb-4">
-                                <source src="{{ config('filesystems.disks.s3.url') }}/{{ $medias->file_data }}" type="video/mp4">
-                                Your browser does not support the video tag.
-                            </video>
-                        @endif
-                    </div>
-            
-                    <div class="w-full md:w-1/2 flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">{{ $medias->title }}</h3>
-                            <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $medias->subtitle }}</p>
+                    <div wire:key="cover-media-{{ $medias->id }}" class="w-full rounded-lg border p-3 md:border-none flex flex-col border-b pb-3 md:flex-row gap-4 mb-4">
+                        <div class="w-full border-b md:border-none md:w-1/2">
+                            @if ($medias->type == 'image')
+                                <img 
+                                    src="{{ asset('storage/uploads/' . basename($medias->file_data)) }}" 
+                                    alt="Cover Image" 
+                                    class="w-full h-48 object-cover rounded-lg mb-4"
+                                    onerror="this.onerror=null; this.src='{{ asset('images/default-cover.jpg') }}'"
+                                >
+                            @elseif ($medias->type == 'video')
+                                <video controls class="w-full h-48 object-cover rounded-lg mb-4">
+                                    <source src="{{ asset('storage/uploads/' . basename($medias->file_data)) }}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                            @endif
                         </div>
-            
-                        <div class="flex justify-end gap-2 mt-4">
-                            <button wire:click="editMedia({{ $medias->media_id }})" 
-                                    class="px-3 py-1 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                                Edit
-                            </button>
-            
-                            <button wire:click="confirmDelete({{ $medias->media_id }})" 
-                                    class="px-3 py-1 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
-                                Delete
-                            </button>
+                
+                        <div class="w-full md:w-1/2 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">{{ $medias->title }}</h3>
+                                <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $medias->subtitle }}</p>
+                            </div>
+                
+                            <div class="flex justify-end gap-2 mt-4">
+                                <button wire:click="editMedia({{ $medias->media_id }})" 
+                                        class="px-3 py-1 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                    Edit
+                                </button>
+                
+                                <button wire:click="confirmDelete({{ $medias->media_id }})" 
+                                        class="px-3 py-1 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                                    Delete
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
                 @empty
                     <div class="mb-4 border-b pb-4">
                         <p class="text-md text-zinc-500 dark:text-zinc-400">{{ __('No cover medias available.') }}</p>
@@ -311,12 +419,15 @@
                                                 <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Current Media Preview</h4>
                                                 @if ($editingMedia)
                                                     @if ($editingMedia->type == 'image')
-                                                        <img src="{{ config('filesystems.disks.s3.url') }}/{{ $editingMedia->file_data }}" 
-                                                             alt="Cover Image" 
-                                                             class="w-full h-48 object-cover rounded-lg">
+                                                        <img 
+                                                            src="{{ asset('storage/uploads/' . basename($editingMedia->file_data)) }}" 
+                                                            alt="Cover Image" 
+                                                            class="w-full h-48 object-cover rounded-lg"
+                                                            onerror="this.onerror=null; this.src='{{ asset('images/default-cover.jpg') }}'"
+                                                        >
                                                     @elseif ($editingMedia->type == 'video')
                                                         <video controls class="w-full h-48 object-cover rounded-lg">
-                                                            <source src="{{ config('filesystems.disks.s3.url') }}/{{ $editingMedia->file_data }}" type="video/mp4">
+                                                            <source src="{{ asset('storage/uploads/' . basename($editingMedia->file_data)) }}" type="video/mp4">
                                                             Your browser does not support the video tag.
                                                         </video>
                                                     @endif
@@ -361,22 +472,21 @@
                                         <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Delete Cover Media</h3>
                                         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Are you sure you want to delete this cover media? This action cannot be undone.</p>
                                     </div>
-
-                                    @if ($editingMedia)
-                                        <div class="bg-gray-100 dark:bg-zinc-700 rounded-lg p-4">
-                                            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Media Preview</h4>
+                                        @if ($editingMedia)
                                             @if ($editingMedia->type == 'image')
-                                                <img src="{{ config('filesystems.disks.s3.url') }}/{{ $editingMedia->file_data }}" 
-                                                     alt="Cover Image" 
-                                                     class="w-full h-48 object-cover rounded-lg">
+                                                <img 
+                                                    src="{{ asset('storage/uploads/' . basename($editingMedia->file_data)) }}" 
+                                                    alt="Cover Image" 
+                                                    class="w-full h-48 object-cover rounded-lg"
+                                                    onerror="this.onerror=null; this.src='{{ asset('images/default-cover.jpg') }}'"
+                                                >
                                             @elseif ($editingMedia->type == 'video')
                                                 <video controls class="w-full h-48 object-cover rounded-lg">
-                                                    <source src="{{ config('filesystems.disks.s3.url') }}/{{ $editingMedia->file_data }}" type="video/mp4">
+                                                    <source src="{{ asset('storage/uploads/' . basename($editingMedia->file_data)) }}" type="video/mp4">
                                                     Your browser does not support the video tag.
                                                 </video>
                                             @endif
-                                        </div>
-                                    @endif
+                                        @endif
                                 </div>
                             </div>
                             <div class="bg-gray-50 dark:bg-zinc-900 px-6 py-4 sm:flex sm:flex-row-reverse">
@@ -424,8 +534,13 @@
                     <div class="w-full flex flex-col md:flex-row-reverse md:flex-row gap-4">
 
                         <div class="md:w-1/2">
-                            <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Logo Preview') }}</label>
-                            <img src="{{ $general_contents && $general_contents->logo_path ? $general_contents->logo_path : asset('images/LogoColored.png') }}" alt="Logo" class="w-full h-full max-h-48 object-cover rounded-lg mb-4">
+                            <h2 class="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">{{ __('Logo Preview') }}</h2>
+                            <img 
+                                src="{{ $general_contents && $general_contents->logo_path ? asset('storage/uploads/' . basename($general_contents->logo_path)) : asset('images/LogoColored.png') }}" 
+                                alt="Logo" 
+                                class="max-w-full h-auto rounded-lg mb-4"
+                            />
+
                         </div>
 
                         <div class="md:w-1/2 border-t pt-4">

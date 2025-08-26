@@ -41,6 +41,7 @@ class PerformancesUi extends Component
     public $sortDirection = 'desc';
     public $sortSppStatus = 'preview';
     public $statusFilter = '';
+    public $image_url;
 
     public $lastSavedPerformanceId;
 
@@ -87,7 +88,7 @@ class PerformancesUi extends Component
         ]);
 
         if ($this->add_performance_file) {
-            $path = $this->add_performance_file->store('uploads', 's3');
+            $path = $this->add_performance_file->store('uploads', 'public');
             $url = Storage::url($path); 
             $performance->media()->create([
                 'performance_id' => $performance->performance_id,
@@ -122,27 +123,25 @@ class PerformancesUi extends Component
         Log::debug('Selected Performance:', ['performance' => $this->selectedPerformance]);
     }
 
-    public function editPerformance($id)
+    public function openEditModal($id, $image_url = null)
     {
         $this->editingPerformance = Performances::with('media')->find($id);
-        // dd($this->editingPerformance);
         
         if ($this->editingPerformance) {
+            // Use the passed URL or fall back to querying from media
+            $this->image_url = $image_url ?: 
+                ($this->editingPerformance->media 
+                    ? asset('storage/uploads/' . basename($this->editingPerformance->media->file_url))
+                    : null);
+                    
             $this->edit_title = $this->editingPerformance->title;
-            $this->publish_peformance_id = $this->editingPerformance->performance_id;
+            $this->publish_peformance_id = $id;
             $this->edit_description = $this->editingPerformance->description;
             $this->isEditing = true;
             $this->edit_performance_file = null;
             
             $this->dispatch('refresh-edit-form');
         }
-
-        
-    }
-
-    public function openEditModal($id)
-    {
-        $this->editPerformance($id);
     }
 
     public function publish_performance($id){
@@ -193,7 +192,7 @@ class PerformancesUi extends Component
                 }
 
                 // Store new media
-                $path = $this->edit_performance_file->store('uploads', 's3');
+                $path = $this->edit_performance_file->store('uploads', 'public');
                 $url = Storage::url($path);
                 $this->editingPerformance->media()->create([
                     'performance_id' => $this->editingPerformance->performance_id,
@@ -351,10 +350,12 @@ class PerformancesUi extends Component
             $this->selectedPerformance = $performances->first();
         }
 
+        Log::debug('Performances Data:', $performances->items());
+
         $totalPerformances = Performances::count();
         $activePerformances = Performances::where('status', 'active')->count();
         $inactivePerformances = Performances::where('status', 'inactive')->count();
-        $upcomingShows = Performances::where('status', 'active')->count(); // For now, using active performances as upcoming shows
+        $upcomingShows = Performances::where('status', 'active')->count();
 
         return view('livewire.performances-ui',
             [

@@ -3,7 +3,7 @@
 @import '../../vendor/livewire/flux/dist/flux.css';
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&family=Playfair+Display:wght@700&family=Libre+Baskerville:wght@400&display=swap');
 
-@source "../views";
+@source "../../resources/views";
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
@@ -112,3 +112,11 @@ section {
     backface-visibility: hidden;
 }
 
+
+.fc-toolbar-title {
+    color: white !important;
+}
+
+.flux-input-label {
+    color: white !important;
+}

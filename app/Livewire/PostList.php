@@ -123,6 +123,19 @@ class PostList extends Component
             $post = Posts::find($id);
             
             if ($post) {
+                // Delete associated media first
+                $media = \App\Models\Media::where('post_id', $id)->get();
+                foreach ($media as $item) {
+                    // Handle both file_path and file_url cases
+                    $path = $item->file_path ?? str_replace('storage/', '', $item->file_url ?? '');
+                    
+                    if (!empty($path)) {
+                        Storage::disk('public')->delete($path);
+                    }
+                    
+                    $item->delete();
+                }
+
                 // Soft delete the post
                 $post->delete();
 
@@ -135,12 +148,6 @@ class PostList extends Component
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
-                // Delete associated media
-                $media = \App\Models\Media::where('post_id', $id)->get();
-                foreach ($media as $item) {
-                    Storage::disk('public')->delete($item->file_path);
-                    $item->delete();
-                }
                 
                 $this->dispatch('post-deleted');
                 $this->modal('delete-post-' . $id)->close();

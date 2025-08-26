@@ -21,6 +21,7 @@ class Bookings extends Model
         'event_type',
         'message',
         'status',
+        'request_status',
     ];
 
 }

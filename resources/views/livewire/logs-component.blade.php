@@ -246,8 +246,8 @@ $isMobile = request()->header('User-Agent') && preg_match('/Mobile|Android|iPhon
                                         <flux:modal 
                                             name="view-log-{{ $log->id }}" 
                                             class="md:w-123"
-                                            :variant="$isMobile ? 'flyout' : null"
-                                            :position="$isMobile ? 'bottom' : null"
+                                            variant="flyout"
+                                            position="bottom"
                                         >
                                             <div class="space-y-6">
                                                 <div>
@@ -335,7 +335,7 @@ $isMobile = request()->header('User-Agent') && preg_match('/Mobile|Android|iPhon
 
                                                 <div class="flex">
                                                     <flux:spacer />
-                                                    <flux:button variant="primary" flux:close>Close</flux:button>
+                                                    <flux:button variant="primary" wire:click="closeModal('view-log-{{ $log->id }}')">Close</flux:button>
                                                 </div>
                                             </div>
                                         </flux:modal>
@@ -368,8 +368,8 @@ $isMobile = request()->header('User-Agent') && preg_match('/Mobile|Android|iPhon
     <flux:modal 
         name="confirm-log-delete" 
         class="w-full md:w-96"
-        :variant="$isMobile ? 'flyout' : null"
-        :position="$isMobile ? 'bottom' : null"
+        variant="flyout"
+        position="bottom"
     >
         <div class="space-y-6">
             <div>

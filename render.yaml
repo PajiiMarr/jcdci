@@ -1,0 +1,69 @@
+services:
+  - type: web
+    name: jambangan-website
+    env: node
+    plan: starter
+    buildCommand: |
+      # Install PHP dependencies
+      composer install --no-dev --optimize-autoloader --no-interaction
+      
+      # Install Node.js dependencies
+      npm ci
+      
+      # Build assets for production
+      npm run build
+      
+      # Clear and cache Laravel configurations
+      php artisan config:clear
+      php artisan route:clear
+      php artisan view:clear
+      php artisan config:cache
+      php artisan route:cache
+      
+      # Set proper permissions
+      chmod -R 755 storage bootstrap/cache public
+      
+    startCommand: |
+      # Run migrations
+      php artisan migrate --force
+      
+      # Create storage link
+      php artisan storage:link
+      
+      # Start the application
+      php artisan serve --host=0.0.0.0 --port=$PORT
+      
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: false
+      - key: NODE_ENV
+        value: production
+      - key: NPM_CONFIG_PRODUCTION
+        value: false
+        
+    # Health check
+    healthCheckPath: /health
+    
+    # Auto-deploy from main branch
+    autoDeploy: true
+    
+    # Build settings
+    buildFilter:
+      paths:
+        - resources/**
+        - public/**
+        - config/**
+        - app/**
+        - routes/**
+        - database/**
+        - composer.json
+        - package.json
+        - vite.config.js
+        
+    # Node.js version
+    nodeVersion: 18
+    
+    # PHP version
+    phpVersion: 8.2

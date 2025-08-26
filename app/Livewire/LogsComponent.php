@@ -95,19 +95,19 @@ class LogsComponent extends Component
     public function confirmDelete($logId)
     {
         $this->logToDelete = $logId;
-        $this->dispatch('open-flux-modal', name: 'confirm-log-delete');
+        $this->modal('confirm-log-delete')->show();
     }
 
     public function executeDelete()
     {
         $this->deleteLog($this->logToDelete);
         $this->logToDelete = null;
-        $this->dispatch('close-flux-modal', name: 'confirm-log-delete');
+        $this->modal('confirm-log-delete')->close();
     }
 
     public function closeModal($name)
     {
-        $this->dispatch('close-flux-modal', name: $name);
+        $this->modal($name)->close();
     }
 
     public function resetFilters()

@@ -13,20 +13,23 @@ use App\Http\Controllers\OfficerController;
 use App\Http\Controllers\PerformancesController;
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\PerformanceController;
+use App\Http\Controllers\FeaturedController;
 use App\Http\Controllers\EventsController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\UsersController;
 use App\Models\LogsController;
+use Illuminate\Support\Facades\Storage;
 
 // Public Routes
 Route::get('/', LandingPage::class)->name('home-public');
 Route::get('/about', [AboutController::class, 'index'])->name('about-public');
-Route::get('/events', [EventsController::class, 'index'])->name('events-public');
-Route::get('/events/{id}', [EventsController::class, 'show'])->name('events.show');
+// Route::get('/events', [EventsController::class, 'index'])->name('events-public');
+// Route::get('/events/{id}', [EventsController::class, 'show'])->name('events.show');
+Route::get('/featured', [FeaturedController::class, 'index'])->name('featured-public');
 Route::get('/performances', [PerformanceController::class, 'index'])->name('performances-public');
-Route::get('/performances/{id}', [PerformanceController::class, 'show'])->name('performances.show');
-Route::get('/posts', [PostController::class, 'index'])->name('posts-public');
-Route::get('/posts/{id}', [PostController::class, 'show'])->name('post.details');
+// Route::get('/performances/{id}', [PerformanceController::class, 'show'])->name('performances.show');
+// Route::get('/posts', [PostController::class, 'index'])->name('posts-public');
+// Route::get('/posts/{id}', [PostController::class, 'show'])->name('post.details');
 Route::get('/bookings', [BookingController::class, 'publicIndex'])->name('bookings-public');
 Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
 
@@ -36,12 +39,15 @@ Route::middleware(['auth', 'verified', 'request.accepted'])->group(function () {
     Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
     // Performances Management
-    Route::view('/admin/performances', 'performances-admin')->name('performances');
+    // Route::view('/admin/performances', 'performances-admin')->name('performances');
     
-    // Posts Management
-    Route::view('/admin/posts', 'posts')->name('posts');
+    // // Posts Management
+    // Route::view('/admin/posts', 'posts')->name('posts');
     
     // Events Management
+    Route::view('/admin/featured', 'featured')->name('featured');
+    // Route::view('/admin/community', 'community')->name('community');
+    
     Route::view('/admin/events', 'events-admin')->name('events');
     
     // Site Management
@@ -79,3 +85,13 @@ Route::view('/register/pending', 'request_pending')->name('register_pending');
 Route::view('/register/rejected', 'request_rejected')->name('register_rejected');
 
 require __DIR__.'/auth.php';
+
+Route::get('/test-minio', function () {
+    try {
+        Storage::disk('s3')->put('test.txt', 'Hello from Render!');
+        return 'MinIO upload successful!';
+    } catch (\Exception $e) {
+        \Log::error('MinIO upload failed: ' . $e->getMessage());
+        return 'MinIO upload failed. Check logs.';
+    }
+});

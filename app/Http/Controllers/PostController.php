@@ -12,6 +12,7 @@ class PostController extends Controller
     {
         track_page_view('posts-public');
         $posts = Posts::with(['media', 'user', 'events', 'performances'])
+            ->where('spp_status', 'publish')
             ->orderBy('created_at', 'desc')
             ->get();
             

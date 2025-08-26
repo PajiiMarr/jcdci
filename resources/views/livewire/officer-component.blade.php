@@ -21,8 +21,8 @@
     <flux:modal 
         name="edit-officer" 
         class="w-full md:w-123"
-        :variant="$isMobile ? 'flyout' : null"
-        :position="$isMobile ? 'bottom' : null"
+        variant="flyout"
+        position="bottom"
     >
         <div class="space-y-6">
             <div>
@@ -30,16 +30,18 @@
             </div>
             <div class="profile-picture">
                 <img id="profile-picture-img" 
-                     src="{{ $officer_input['photo'] ?? '' }}" 
-                     alt="Profile Picture" 
-                     class="w-32 h-32 rounded-full object-cover" />
+                    src="{{ !empty($officer_input['photo']) ? asset('storage/uploads/officers/' . basename($officer_input['photo'])) : '' }}" 
+                    alt="Profile Picture" 
+                    class="w-32 h-32 rounded-full object-cover"
+                    onerror="this.onerror=null; this.src='{{ asset('images/default-profile.jpg') }}'" />
             </div>
 
             <flux:input wire:model.live="officer_input.name" label="Name" placeholder="Enter name" id="flux-name" />
             <flux:input wire:model.live="officer_input.position" label="Position" placeholder="Enter position" id="flux-position" />
-            <flux:input wire:model.live="officer_input.email" label="Email" placeholder="Enter email" id="flux-email" />
+            {{-- <flux:input wire:model.live="officer_input.email" label="Email" placeholder="Enter email" id="flux-email" />
             <flux:input wire:model.live="officer_input.phone" label="Phone Number" placeholder="Enter phone number" id="flux-phone" />
-            <flux:input wire:model.live="officer_input.address" label="Address" placeholder="Enter address" id="flux-address" />
+            <flux:input wire:model.live="officer_input.address" label="Address" placeholder="Enter address" id="flux-address" /> --}}
+            <flux:textarea wire:model.live="officer_input.brief_background" label="Brief Background" placeholder="Enter brief background" id="flux-brief-background" />
             <flux:input wire:model.live="officer_input.pid" class="hidden" id="flux-pid" />
             <flux:input wire:model.live="officer_input.officer_id" class="hidden" id="flux-id" />
             <flux:label class="pb-3">Profile Picture </flux:label>
@@ -71,9 +73,10 @@
                 this.obj = obj;
                 this.nameInput = document.getElementById("flux-name");
                 this.positionInput = document.getElementById("flux-position");
-                this.emailInput = document.getElementById("flux-email");
-                this.phoneInput = document.getElementById("flux-phone");
-                this.addressInput = document.getElementById("flux-address");
+                // this.emailInput = document.getElementById("flux-email");
+                // this.phoneInput = document.getElementById("flux-phone");
+                // this.addressInput = document.getElementById("flux-address");
+                this.briefBackgroundInput = document.getElementById("flux-brief-background");
                 this.parentIdInput = document.getElementById("flux-pid");
                 this.nodeIdInput = document.getElementById("flux-id");
                 this.cancelButton = document.getElementById("flux-cancel");
@@ -104,9 +107,10 @@
                     officer_id: nodeId,
                     name: node ? node.name || '' : '',
                     position: node ? node.position || '' : '',
-                    email: node ? node.email || '' : '',
-                    phone: node ? node.phone || '' : '',
-                    address: node ? node.address || '' : '',
+                    // email: node ? node.email || '' : '',
+                    // phone: node ? node.phone || '' : '',
+                    // address: node ? node.address || '' : '',
+                    brief_background: node ? node.brief_background || '' : '',
                     pid: node ? node.pid || null : null,
                     photo: node ? node.photo || '' : ''
                 });
@@ -127,9 +131,10 @@
                     officer_id: null,
                     name: '',
                     position: '',
-                    email: '',
-                    phone: '',
-                    address: '',
+                    // email: '',
+                    // phone: '',
+                    // address: '',
+                    brief_background: '',
                     pid: null,
                     photo: ''
                 });
@@ -215,9 +220,7 @@
                     id: tempId,
                     name: 'New Officer',
                     position: 'New Position',
-                    email: tempEmail,
-                    phone: '000-000-0000',
-                    address: 'No Address',
+                    brief_background: '',
                     pid: nodeId.pid,
                     photo: ''
                 };

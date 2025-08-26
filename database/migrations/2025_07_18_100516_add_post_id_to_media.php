@@ -11,8 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('core_values', function (Blueprint $table) {
-            $table->string('emoji', 10)->nullable()->after('core_value_title');
+        Schema::table('media', function (Blueprint $table) {
+            $table->unsignedBigInteger('post_id')->nullable();
+            
+            $table->foreign('post_id')
+                ->references('post_id')
+                ->on('posts')
+                ->onDelete('cascade');
         });
     }
 
@@ -21,8 +26,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('core_values', function (Blueprint $table) {
-            $table->dropColumn('emoji');
+        Schema::table('medias', function (Blueprint $table) {
+            //
         });
     }
 };

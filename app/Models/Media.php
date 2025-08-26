@@ -15,14 +15,18 @@ class Media extends Model
     public $timestamps = false; // Disable automatic timestamps
     
     protected $fillable = [
-        'file_data',    // Stores the file path or name
-        'type',         // 'image' or 'video'
-        'post_id',      // Foreign key reference to 'posts' table
+        'file_data',    
+        'type',         
+        'post_id',      
         'uploaded_at',
         'performance_id',
-        'event_id',     // Foreign key reference to 'events' table
+        'event_id',     
         'officer_id',
-        'slide_id',     // Foreign key reference to 'officers' table
+        'slide_id', 
+        'certificate_id',
+        'gallery_id',
+        'leadership_id',
+        'research_id',
         'file_path',
         'file_url',
         'thumbnail_url'
@@ -49,6 +53,21 @@ class Media extends Model
         return $this->belongsTo(Posts::class, 'post_id');
     }
 
+    public function certificate(): BelongsTo
+    {
+        return $this->belongsTo(Certificates::class, 'certificate_id');
+    }
+
+    public function gallery(): BelongsTo
+    {
+        return $this->belongsTo(Gallery::class, 'gallery_id');
+    }
+    
+    public function leadership(): BelongsTo
+    {
+        return $this->belongsTo(Gallery::class, 'leadership_id');
+    }
+
     public function event(): BelongsTo
     {
         return $this->belongsTo(Events::class, 'event_id');
@@ -62,6 +81,12 @@ class Media extends Model
     public function slides(): BelongsTo
     {
         return $this->belongsTo(Slides::class, 'slide_id');
+    }
+
+    // In Media model
+    public function research(): BelongsTo
+    {
+        return $this->belongsTo(Research::class, 'research_id');
     }
 
     public function general(): BelongsTo
@@ -88,8 +113,9 @@ class Media extends Model
 
     public function getFileUrlAttribute()
     {
-        return Storage::url($this->file_data);
+        return Storage::disk('public')->url($this->file_data);
     }
+
 
     /**
      * Check if the file is an image.

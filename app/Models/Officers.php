@@ -11,9 +11,7 @@ class Officers extends Model
     protected $fillable = [
         'name',
         'position',
-        'email',
-        'phone',
-        'address',
+        'brief_background',
         'parent_id',
     ];
     public $timestamps = false; // Disable automatic timestamps

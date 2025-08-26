@@ -19,12 +19,9 @@ class OfficerComponent extends Component
     public $chartData = [];
     public $selectedOrg = null;
     public $officer_input = [
-        // 'officer_id' => null,
         'name' => '',
         'position' => '',
-        'email' => '',
-        'phone' => '',
-        'address' => '',
+        'brief_background' => '',
         'pid' => null,
     ];
     
@@ -55,9 +52,7 @@ class OfficerComponent extends Component
             $officerData = [
                 'name' => $data['name'] ?? 'New Officer',
                 'position' => $data['position'] ?? 'New Position',
-                'email' => $data['email'] ?? 'temp_' . time() . '_' . uniqid() . '@temp.com',
-                'phone' => $data['phone'] ?? '000-000-0000',
-                'address' => $data['address'] ?? 'No Address',
+                'brief_background' => $data['brief_background'] ?? '',
                 'user_id' => Auth::id(),
                 'parent_id' => $parentId,
             ];
@@ -111,9 +106,7 @@ class OfficerComponent extends Component
         $validatedData = $this->validate([
             'officer_input.name' => 'required|string|max:255',
             'officer_input.position' => 'required|string|max:255',
-            'officer_input.email' => 'required|email',
-            'officer_input.phone' => 'nullable|string',
-            'officer_input.address' => 'nullable|string',
+            'officer_input.brief_background' => 'nullable|string',
             'officer_input.pid' => 'nullable',
         ]);
 
@@ -124,9 +117,10 @@ class OfficerComponent extends Component
                 $officer = Officers::create([
                     'name' => $data['name'],
                     'position' => $data['position'],
-                    'email' => $data['email'],
-                    'phone' => $data['phone'] ?? '',
-                    'address' => $data['address'] ?? '',
+                    // 'email' => $data['email'],
+                    // 'phone' => $data['phone'] ?? '',
+                    // 'address' => $data['address'] ?? '',
+                    'brief_background' => $data['brief_background'] ?? '',
                     'parent_id' => $data['pid'] ?? null,
                     'user_id' => Auth::id(),
                 ]);
@@ -135,40 +129,56 @@ class OfficerComponent extends Component
                 $officer = Officers::findOrFail($data['officer_id']);
                 
                 // Check if email is being changed and if it's unique
-                if ($officer->email !== $data['email'] && Officers::where('email', $data['email'])->exists()) {
-                    throw new \Exception('Email already exists');
-                }
+                // if ($officer->email !== $data['email'] && Officers::where('email', $data['email'])->exists()) {
+                //     throw new \Exception('Email already exists');
+                // }
 
                 $officer->update([
                     'name' => $data['name'],
                     'position' => $data['position'],
-                    'email' => $data['email'],
-                    'phone' => $data['phone'] ?? '',
-                    'address' => $data['address'] ?? '',
+                    // 'email' => $data['email'],
+                    // 'phone' => $data['phone'] ?? '',
+                    // 'address' => $data['address'] ?? '',
+                    'brief_background' => $data['brief_background'] ?? '',
                     'parent_id' => $data['pid'] ?? null,
                 ]);
             }
 
-            // Handle profile picture if uploaded
-            if ($this->profile_picture && method_exists($this->profile_picture, 'store')) {
-                $path = $this->profile_picture->store('uploads', 's3');
+            // // Handle profile picture if uploaded
+            // if ($this->profile_picture && method_exists($this->profile_picture, 'store')) {
+            //     $path = $this->profile_picture->store('uploads', 'public');
                 
-                // Check if officer already has media
-                $existingMedia = Media::where('officer_id', $officer->officer_id)->first();
+            //     // Check if officer already has media
+            //     $existingMedia = Media::where('officer_id', $officer->officer_id)->first();
                 
-                if ($existingMedia) {
-                    $existingMedia->update([
-                        'file_data' => $path,
-                        'type' => 'image',
-                    ]);
-                } else {
-                        Media::create([
-                            'officer_id' => $officer->officer_id,
-                            'file_data' => $path,
-                            'type' => 'image',
-                        ]);
-                    }
-                }
+            //     if ($existingMedia) {
+            //         $existingMedia->update([
+            //             'file_data' => $path,
+            //             'type' => 'image',
+            //         ]);
+            //     } else {
+            //             Media::create([
+            //                 'officer_id' => $officer->officer_id,
+            //                 'file_data' => $path,
+            //                 'type' => 'image',
+            //             ]);
+            //         }
+            //     }
+
+                        // Handle profile picture if uploaded
+        if ($this->profile_picture && method_exists($this->profile_picture, 'store')) {
+            $path = $this->profile_picture->store('uploads/officers', 'public');
+            
+            // Update or create media record
+            $officer->media()->updateOrCreate(
+                ['officer_id' => $officer->officer_id],
+                [
+                    'file_data' => $path,
+                    'type' => 'image',
+                    // Add any other required media fields
+                ]
+            );
+        }
 
             Logs::create([
                 'action' => 'Saved an officer',
@@ -250,36 +260,19 @@ public function removeOfficer($data)
 
 public function getChartData()
 {
-    $officers = Officers::with('media')->get();
-    
-    return $officers->map(function ($officer) {
-        // Debug log to see what we're working with
-        // \Log::debug('Officer ID: ' . $officer->officer_id . ' - Media count: ' . $officer->media->count());
-        
-        // Instead of blindly taking the first media item, get the specific one for this officer
-        $photoUrl = '';
-        
-        // Find the media specifically associated with this officer
-        if ($officer->officer_id) {
-            // Get media directly by officer_id to ensure we get the right one
-            $mediaItem = Media::where('officer_id', $officer->officer_id)->latest()->first();
-            
-            if ($mediaItem && !empty($mediaItem->file_data)) {
-                $photoUrl = \Storage::disk('s3')->url($mediaItem->file_data) . '?v=' . time();
-            }
-        }
-        
+    return Officers::with('media')->get()->map(function ($officer) {
+        // Update the getChartData() method
         return [
             'id' => $officer->officer_id,
-            'pid' => $officer->parent_id,
             'name' => $officer->name,
-            'photo' => $photoUrl,
             'position' => $officer->position,
-            'email' => $officer->email,
-            'phone' => $officer->phone,
-            'address' => $officer->address
+            'brief_background' => $officer->brief_background,
+            'pid' => $officer->parent_id,
+            'photo' => $officer->media && $officer->media->file_data 
+                    ? asset('storage/' . $officer->media->file_data) 
+                    : asset('images/default-profile.jpg'),
         ];
-    });
+    })->toArray();
 }
 
 public function updateOfficerParent($data)

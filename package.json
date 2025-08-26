@@ -2,13 +2,14 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "vite build && node move-manifest.js",
         "dev": "vite"
     },
     "dependencies": {
-        "@fullcalendar/core": "^6.1.17",
+        "@fullcalendar/core": "^6.1.18",
         "@fullcalendar/daygrid": "^6.1.17",
         "@fullcalendar/interaction": "^6.1.15",
+        "@fullcalendar/multimonth": "^6.1.18",
         "@tailwindcss/vite": "^4.0.7",
         "alpinejs": "^3.14.9",
         "aos": "^2.3.4",
@@ -20,6 +21,7 @@
         "filepond-plugin-file-validate-size": "^2.2.8",
         "filepond-plugin-file-validate-type": "^1.2.9",
         "filepond-plugin-image-preview": "^4.6.12",
+        "filepond-plugin-video-preview": "^1.0.2",
         "jquery": "^3.7.1",
         "laravel-vite-plugin": "^1.0",
         "moment": "^2.30.1",

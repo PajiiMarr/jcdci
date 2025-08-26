@@ -5,6 +5,7 @@ namespace App\Livewire;
 use Livewire\Component;
 use App\Models\Bookings;
 use Livewire\Attributes\Rule;
+use Carbon\Carbon;
 
 class PublicBookingsComponent extends Component
 {
@@ -33,6 +34,40 @@ class PublicBookingsComponent extends Component
     {
         $this->validate();
 
+        // Convert dates to Carbon instances for comparison
+        $startDate = Carbon::parse($this->event_start_date);
+        $endDate = Carbon::parse($this->event_end_date);
+        
+        // Validate that end date is not before start date
+        if ($endDate->lt($startDate)) {
+            $this->addError('event_end_date', 'End date cannot be before start date');
+            return;
+        }
+
+        // Check for minimum booking lead time (2 weeks)
+        $minBookingDate = Carbon::today()->addWeeks(2);
+        if ($startDate->lt($minBookingDate)) {
+            $this->addError('event_start_date', 'Bookings must be made at least 2 weeks in advance');
+            return;
+        }
+
+        // Check for overlapping bookings
+        $overlappingBooking = Bookings::where(function($query) use ($startDate, $endDate) {
+                $query->whereBetween('event_start_date', [$startDate, $endDate])
+                    ->orWhereBetween('event_end_date', [$startDate, $endDate])
+                    ->orWhere(function($query) use ($startDate, $endDate) {
+                        $query->where('event_start_date', '<=', $startDate)
+                            ->where('event_end_date', '>=', $endDate);
+                    });
+            })
+            ->where('status', 'accepted') // Only check against accepted bookings
+            ->exists();
+
+        if ($overlappingBooking) {
+            $this->addError('event_start_date', 'The selected dates are already booked. Please choose different dates.');
+            return;
+        }
+
         Bookings::create([
             'name' => $this->name,
             'email' => $this->email,
@@ -56,18 +91,16 @@ class PublicBookingsComponent extends Component
         return redirect()->route('bookings-public');
     }
 
-    public function modal_close($name)
-    {
-        $this->modal($name)->close();
-    }
-
     public function render()
     {
-        $bookings = Bookings::orderBy('created_at', 'desc')
-            ->get();
+        // Get all accepted bookings to pass to the calendar
+        $bookedRanges = Bookings::where('status', 'accepted')
+            ->select('event_start_date as start', 'event_end_date as end')
+            ->get()
+            ->toArray();
 
         return view('livewire.public-bookings-component', [
-            'bookings' => $bookings
+            'bookedRanges' => $bookedRanges
         ]);
     }
-} 
+}

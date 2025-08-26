@@ -6,7 +6,7 @@
     <title>Posts - Jambangan Cultural Dance</title>
     
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo.svg') }}">
-    @vite('resources/css/client.css', 'resources/css/aos.css')
+    @vite(['resources/css/client.css', 'resources/css/aos.css'])
 
 </head>
 
@@ -95,7 +95,7 @@
                         <!-- Post Image -->
                         @if($post->media->isNotEmpty())
                             <div class="relative h-64 overflow-hidden">
-                                <img src="{{ 'http://localhost:9000/my-bucket/' . $post->media->first()->file_data }}" 
+                                <img src="{{ asset('storage/uploads/' . basename($performance->media->file_data)) }}"
                                         alt="{{ $post->title }}"
                                         class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
@@ -206,7 +206,7 @@
     </footer>
 
     <!-- Scripts -->
-    @vite('resources/js/aos.js', 'resources/js/carousel.js', 'resources/js/alpine.js')
+    @vite(['resources/js/aos.js', 'resources/js/carousel.js', 'resources/js/alpine.js'])
 
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js" defer></script>
 </body>

@@ -28,7 +28,8 @@ class Events extends Model
         'description',
         'user_id',
         'status',
-        'spp_status'
+        'spp_status',
+        'performance_type',
     ];
 
     // Date casts
@@ -59,10 +60,5 @@ class Events extends Model
     public function media(): HasOne
     {
         return $this->hasOne(Media::class, 'event_id');
-    }
-
-    public function posts(): HasMany
-    {
-        return $this->hasMany(Posts::class, 'event_id');
     }
 }

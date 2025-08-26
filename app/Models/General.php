@@ -10,14 +10,19 @@ class General extends Model
     protected $table = 'general';
     protected $primaryKey = 'id';
     protected $fillable = [
-        'site_title',
+        'official_name',
+        'date_of_establishment',
+        'registering_body',
+        'registration_number',
+        'membership',
+        'objectives',
         'about_us',
         'contact_email',
         'contact_number',
         'address',
         'logo_path',
         'mission',
-        'vision'
+        'vision',
     ];
     public $timestamps = false;
 

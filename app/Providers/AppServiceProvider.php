@@ -4,7 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
-
+// use Illuminate\Support\Facades\Vite;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -18,13 +18,18 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+ * Bootstrap any application services.
      */
     public function boot(): void
     {
         if($this->app->environment('production')){
             URL::forceScheme('https');
         }
+        
+
+
+        
+    // Vite::useManifestFilename('.vite/manifest.json');
 
     }
 }

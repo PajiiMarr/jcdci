@@ -6,13 +6,14 @@
 @endphp
 
 @if($currentOfficers->count() > 0)
-    <div class="flex flex-col items-center space-y-8">
+    <div class="flex flex-col items-center space-y-8 w-[200px] ">
         <!-- Current Level -->
-        <div class="flex justify-center {{ $level === 1 ? 'space-x-8' : ($level === 2 ? 'space-x-6' : 'space-x-4') }}">
+        <div class="w-[200px] flex justify-center {{ $level === 1 ? 'space-x-8' : ($level === 2 ? 'space-x-6' : 'space-x-4') }}">
             @foreach($currentOfficers as $officer)
-                <div class="flex flex-col items-center">
+                <div class=" w-[200px] flex flex-col items-center">
                     <!-- Officer Card -->
                     <div class="
+                    w-[200px] h-[200px]
                         @switch($level)
                             @case(1) bg-black rounded-lg shadow-xl p-6 @break
                             @case(2) bg-[#1a1a1a] rounded-lg shadow-lg p-5 @break
@@ -23,19 +24,19 @@
                         mb-4
                     ">
                         <div class="flex flex-col items-center space-y-{{ $level === 1 ? 4 : ($level === 2 ? 3 : 2) }}">
-                            @if($officer->media)
-                                <img src="{{ 'http://localhost:9000/my-bucket/' . $officer->media->file_data }}" 
-                                     alt="{{ $officer->name }}"
-                                     class="
-                                        @switch($level)
-                                            @case(1) w-24 h-24 @break
-                                            @case(2) w-20 h-20 @break
-                                            @default w-16 h-16 @break
-                                        @endswitch
-                                        rounded-full object-cover border-2 
-                                        @if($level === 1) border-yellow-400 @elseif($level === 2) border-yellow-400/80 @else border-yellow-400/60 @endif
-                                     ">
-                            @else
+                            
+                                @if($officer->media && !empty($officer->media->file_data))
+                                    <img src="{{ asset('storage/uploads/officers/' . basename($officer->media->file_data)) }}" 
+                                        alt="{{ $officer->name }}"
+                                        class="@switch($level)
+                                                @case(1) w-24 h-24 @break
+                                                @case(2) w-20 h-20 @break
+                                                @default w-16 h-16 @break
+                                            @endswitch
+                                            rounded-full object-cover border-2 
+                                            @if($level === 1) border-yellow-400 @elseif($level === 2) border-yellow-400/80 @else border-yellow-400/60 @endif"
+                                        onerror="this.onerror=null; this.src='{{ asset('images/default-officer.jpg') }}'">
+                                @else
                                 <div class="
                                     @switch($level)
                                         @case(1) w-24 h-24 @break

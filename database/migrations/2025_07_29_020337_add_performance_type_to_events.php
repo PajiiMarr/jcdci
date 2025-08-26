@@ -11,11 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('core_values', function (Blueprint $table) {
-            $table->id();
-            $table->string('core_value_title');
-            $table->string('core_value_description');
-            $table->timestamps();
+        Schema::table('events', function (Blueprint $table) {
+            $table->string('performance_type')->nullable();
         });
     }
 
@@ -24,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('core_values');
+        Schema::table('events', function (Blueprint $table) {
+            //
+        });
     }
 };
